@@ -1,5 +1,5 @@
 import { Container, Graphics, Text } from "pixi.js";
-import type { Species } from "../../contracts";
+import type { AgeGroup, Condition, Species } from "../../contracts";
 
 function shade(color: number, amount: number): number {
   const r = (color >> 16) & 0xff;
@@ -10,6 +10,20 @@ function shade(color: number, amount: number): number {
   return (mix(r) << 16) | (mix(g) << 8) | mix(b);
 }
 
+const AGE_SCALE: Record<AgeGroup, number> = {
+  baby: 0.76,
+  young: 0.88,
+  adult: 1,
+  senior: 0.96,
+};
+
+const AGE_COLLAR: Record<AgeGroup, number> = {
+  baby: 0x5f7f8f,
+  young: 0x7c8b6f,
+  adult: 0xc4552d,
+  senior: 0x8c8a82,
+};
+
 /**
  * A paper-cut animal. Pure Pixi, no game state. The stage positions it and
  * tells it how to feel.
@@ -17,6 +31,8 @@ function shade(color: number, amount: number): number {
 export class PaperAnimal extends Container {
   readonly bob = new Container();
   private readonly selection = new Graphics();
+  private readonly health = new Graphics();
+  private condition: Condition;
   private readonly badge = new Container();
   private readonly badgeBg = new Graphics();
   private readonly badgeText = new Text({
@@ -45,23 +61,58 @@ export class PaperAnimal extends Container {
 
   constructor(
     readonly species: Species,
-    private readonly coat: number
+    private readonly coat: number,
+    private readonly age: AgeGroup,
+    condition: Condition
   ) {
     super();
+    this.condition = condition;
     this.eventMode = "none";
     this.selection.roundRect(-34, -38, 68, 72, 12).stroke({ width: 2.5, color: 0xc4552d });
     this.selection.visible = false;
     this.addChild(this.selection, this.bob);
     this.draw();
+    const ageScale = AGE_SCALE[age];
+    this.bob.scale.set(ageScale);
+    this.selection.scale.set(ageScale);
     this.nameText.anchor.set(0.5, 0);
-    this.nameText.y = 40;
+    this.nameText.y = 30 + 10 * ageScale;
     this.addChild(this.nameText);
 
     this.badge.addChild(this.badgeBg, this.badgeText);
     this.badgeText.anchor.set(0.5);
     this.badge.visible = false;
-    this.badge.y = -34;
+    this.badge.y = -30 - 4 * ageScale;
     this.addChild(this.badge);
+  }
+
+  setCondition(condition: Condition) {
+    if (this.condition === condition) return;
+    this.condition = condition;
+    this.drawHealth();
+  }
+
+  private drawHealth() {
+    this.health.clear();
+    const bad = this.condition === "sick" || this.condition === "injured";
+    this.health.visible = bad;
+    if (!bad) return;
+    const color = this.condition === "injured" ? 0xa63a2b : 0x5f7f8f;
+    if (this.species === "dog") {
+      this.health.roundRect(-25, 1, 46, 18, 8).fill(color, 0.18);
+    } else if (this.species === "cat") {
+      this.health.roundRect(-16, 1, 32, 17, 8).fill(color, 0.18);
+    } else {
+      this.health.ellipse(0, 2, 18, 12).fill(color, 0.18);
+    }
+    this.health
+      .moveTo(-10, 5)
+      .lineTo(10, 13)
+      .stroke({ width: 4, color: 0xf3ebdd, alpha: 0.85, cap: "round" });
+    this.health
+      .moveTo(-1, 2)
+      .lineTo(3, 6)
+      .stroke({ width: 3, color: 0xf3ebdd, alpha: 0.85, cap: "round" });
   }
 
   setSelected(selected: boolean) {
@@ -147,7 +198,7 @@ export class PaperAnimal extends Container {
       // tail
       g.poly([-26, 4, -37, -7, -31, -12]).fill(dark);
       // collar
-      g.roundRect(11, 1, 14, 4, 2).fill(0xc4552d);
+      g.roundRect(11, 1, 14, 4, 2).fill(AGE_COLLAR[this.age]);
     } else if (this.species === "cat") {
       shadow.ellipse(0, 20, 22, 5).fill(0x000000);
       g.roundRect(-17, -2, 34, 21, 10).fill(this.coat);
@@ -163,6 +214,8 @@ export class PaperAnimal extends Container {
       g.poly([19, -23, 27, -34, 27, -19]).fill(this.coat);
       g.poly([8, -21, 10, -30, 15, -23]).fill(0xd98362);
       g.poly([21, -23, 26, -30, 26, -21]).fill(0xd98362);
+      // collar
+      g.roundRect(9, -1, 13, 3, 1.5).fill(AGE_COLLAR[this.age]);
       // face
       g.ellipse(18, -8, 6, 4).fill(light);
       g.circle(13, -14, 1.7).fill(ink);
@@ -185,8 +238,10 @@ export class PaperAnimal extends Container {
       g.poly([-15, 2, -25, -4, -18, 9]).fill(dark);
       g.moveTo(-2, 12).lineTo(-4, 18).stroke({ width: 2, color: dark });
       g.moveTo(4, 12).lineTo(5, 18).stroke({ width: 2, color: dark });
+      g.roundRect(-3, 14, 6, 3, 1).fill(AGE_COLLAR[this.age]);
     }
 
-    this.bob.addChild(g);
+    this.bob.addChild(g, this.health);
+    this.drawHealth();
   }
 }

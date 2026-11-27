@@ -279,7 +279,7 @@ export class StageView {
       if (!animal) continue;
       let sprite = this.animalSprites.get(id);
       if (!sprite) {
-        sprite = new PaperAnimal(animal.species, COAT[animal.color]);
+        sprite = new PaperAnimal(animal.species, COAT[animal.color], animal.age, animal.condition);
         sprite.x = placement.x;
         sprite.y = placement.y + 18;
         sprite.alpha = 0;
@@ -295,6 +295,7 @@ export class StageView {
       }
       sprite.nameText.text = animal.name;
       sprite.nameText.visible = this.focus === "all";
+      sprite.setCondition(animal.condition);
       sprite.setMood(animal.stress, animal.status, animal.isNew);
       sprite.setSelected(vm.selected?.id === id);
       this.placements.set(id, placement);
