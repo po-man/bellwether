@@ -573,10 +573,27 @@ p {
 }
 
 .adopter-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 4px;
   padding: 9px 10px;
+}
+
+.adopter-main {
+  min-width: 0;
+}
+
+.adopter-top > div {
+  min-width: 0;
+}
+
+.adopter-card .primary-btn {
+  justify-self: end;
+  align-self: center;
 }
 
 .adopter-top {
@@ -622,7 +639,7 @@ p {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin: 7px 0;
+  margin: 7px 0 0;
 }
 
 /* ── Stage ─────────────────────────────────────────────────────────── */
@@ -798,6 +815,14 @@ p {
   cursor: not-allowed;
 }
 
+.action-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 6px;
+  width: 100%;
+}
+
 .action-label {
   font-family: var(--serif);
   font-size: 13px;
@@ -805,6 +830,8 @@ p {
 }
 
 .action-meta {
+  text-align: right;
+  white-space: nowrap;
   font-size: 9px;
   letter-spacing: 0.06em;
   color: var(--ink-soft);

@@ -203,19 +203,21 @@ export function AdopterPanel({
         <div className="adopter-list">
           {vm.adopters.map((adopter) => (
             <article key={adopter.id} className="adopter-card">
-              <div className="adopter-top">
-                <span className="adopter-initials">{initials(adopter.name)}</span>
-                <div>
-                  <strong>{adopter.name}</strong>
-                  <p className="adopter-quote">“{adopter.quote}”</p>
+              <div className="adopter-main">
+                <div className="adopter-top">
+                  <span className="adopter-initials">{initials(adopter.name)}</span>
+                  <div>
+                    <strong>{adopter.name}</strong>
+                    <p className="adopter-quote">“{adopter.quote}”</p>
+                  </div>
                 </div>
-              </div>
-              <div className="adopter-prefs">
-                {preference(adopter).map((p) => (
-                  <Tag key={p} tone="neutral">
-                    {p}
-                  </Tag>
-                ))}
+                <div className="adopter-prefs">
+                  {preference(adopter).map((p) => (
+                    <Tag key={p} tone="neutral">
+                      {p}
+                    </Tag>
+                  ))}
+                </div>
               </div>
               <button type="button" className="primary-btn small" onClick={() => onMatch(adopter.id)}>
                 Find a match
@@ -243,10 +245,12 @@ function ActionButton({
       disabled={action.disabled}
       title={action.reason ?? action.hint}
     >
-      <span className="action-label">{action.label}</span>
-      <span className="action-meta">
-        {action.cost > 0 ? `$${action.cost}` : "free"}
-        {action.ap > 0 ? ` · ${action.ap} AP` : ""}
+      <span className="action-top">
+        <span className="action-label">{action.label}</span>
+        <span className="action-meta">
+          {action.cost > 0 ? `$${action.cost}` : "free"}
+          {action.ap > 0 ? ` · ${action.ap} AP` : ""}
+        </span>
       </span>
       <span className="action-hint">
         {action.disabled && action.reason ? action.reason : action.hint}
