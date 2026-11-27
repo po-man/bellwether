@@ -304,7 +304,7 @@ export class StageView {
       case "dog":
         return { x: 24, y: 145, w: 660, h: 385 };
       case "cat":
-        return { x: 700, y: 145, w: 548, h: 385 };
+        return { x: 708, y: 145, w: 540, h: 385 };
       case "small":
         return { x: 24, y: 535, w: 260, h: 170 };
       default:
@@ -319,7 +319,11 @@ export class StageView {
     const height = Math.max(1, Math.floor(rect.height));
     this.app.renderer.resize(width, height);
     const bounds = this.cameraBounds();
-    const scale = Math.min(width / bounds.w, height / bounds.h);
+    // Focused views fill the canvas (cover); the overview always fits the room.
+    const scale =
+      this.focus === "all"
+        ? Math.min(width / bounds.w, height / bounds.h)
+        : Math.max(width / bounds.w, height / bounds.h);
     this.world.scale.set(scale);
     this.world.position.set(
       (width - bounds.w * scale) / 2 - bounds.x * scale,

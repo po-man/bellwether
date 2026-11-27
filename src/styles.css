@@ -2189,24 +2189,18 @@ p {
 
 /* Mobile stage camera */
 .stage-camera {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  z-index: 3;
   display: flex;
   gap: 2px;
-  padding: 2px;
-  background: color-mix(in srgb, var(--paper) 88%, transparent);
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  box-shadow: 0 2px 8px rgba(33, 29, 25, 0.12);
+  justify-content: center;
+  padding: 3px 0 0;
 }
 
 .stage-camera button {
-  border: 0;
-  background: transparent;
+  min-height: 32px;
+  border: 1px solid transparent;
+  background: var(--paper-2);
   color: var(--ink-soft);
-  padding: 4px 6px;
+  padding: 5px 10px;
   border-radius: 2px;
   font-size: 9px;
   font-weight: 700;
@@ -2216,6 +2210,7 @@ p {
 
 .stage-camera button.is-active {
   background: var(--ink);
+  border-color: var(--ink);
   color: var(--paper);
 }
 

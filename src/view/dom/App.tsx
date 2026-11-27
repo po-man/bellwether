@@ -54,8 +54,10 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
   const isPhone = useMedia("(max-width: 760px)");
 
   useEffect(() => {
-    if (vm.selected) setMobileTab("care");
-  }, [vm.selected?.id]);
+    if (!vm.selected) return;
+    setMobileTab("care");
+    if (isPhone) requestAnimationFrame(() => scrollToPanel("care"));
+  }, [vm.selected?.id, isPhone]);
 
   useEffect(() => {
     if (!isPhone) {
@@ -87,6 +89,25 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
   }, [vm.phase]);
 
   const select = (id: string) => api.dispatch({ type: "select", id });
+
+  const selectTab = (tab: MobileTab) => {
+    setMobileTab(tab);
+    if (isPhone) requestAnimationFrame(() => scrollToPanel(tab));
+  };
+
+  const scrollToPanel = (tab: MobileTab) => {
+    const panelName = tab === "desk" ? "adopters" : tab;
+    const panel = document.querySelector(`.panel-${panelName}`) as HTMLElement | null;
+    const sticky = document.querySelector(".col-stage") as HTMLElement | null;
+    const topbar = document.querySelector(".topbar") as HTMLElement | null;
+    if (!panel || !sticky) return;
+    const bottom =
+      (topbar?.getBoundingClientRect().height ?? 0) +
+      sticky.getBoundingClientRect().height +
+      10;
+    const top = panel.getBoundingClientRect().top + window.scrollY - bottom;
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  };
 
   const handleAction = (id: ActionId) => {
     if (!vm.selected) return;
@@ -150,28 +171,28 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
             <Stage vm={vm} api={api} focus={stageFocus} />
             <div className="stage-grain" aria-hidden="true" />
             <div className="stage-vignette" aria-hidden="true" />
-            {isPhone && (
-              <div className="stage-camera" role="group" aria-label="Stage view">
-                {(["all", "dog", "cat", "small"] as const).map((focus) => (
-                  <button
-                    key={focus}
-                    type="button"
-                    className={stageFocus === focus ? "is-active" : ""}
-                    onClick={() => setStageFocus(focus)}
-                    aria-pressed={stageFocus === focus}
-                  >
-                    {focus === "all"
-                      ? "All"
-                      : focus === "dog"
-                        ? "Dogs"
-                        : focus === "cat"
-                          ? "Cats"
-                          : "Small"}
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
+          {isPhone && (
+            <div className="stage-camera" role="group" aria-label="Stage view">
+              {(["all", "dog", "cat", "small"] as const).map((focus) => (
+                <button
+                  key={focus}
+                  type="button"
+                  className={stageFocus === focus ? "is-active" : ""}
+                  onClick={() => setStageFocus(focus)}
+                  aria-pressed={stageFocus === focus}
+                >
+                  {focus === "all"
+                    ? "All"
+                    : focus === "dog"
+                      ? "Dogs"
+                      : focus === "cat"
+                        ? "Cats"
+                        : "Small"}
+                </button>
+              ))}
+            </div>
+          )}
           <StageFooter vm={vm} />
           <WeekStrip vm={vm} />
         </section>
@@ -194,25 +215,25 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
         <TabButton
           active={mobileTab === "intake"}
           count={vm.newcomers.length}
-          onClick={() => setMobileTab("intake")}
+          onClick={() => selectTab("intake")}
           label="Intake"
         />
         <TabButton
           active={mobileTab === "desk"}
           count={vm.adopters.length}
-          onClick={() => setMobileTab("desk")}
+          onClick={() => selectTab("desk")}
           label="Desk"
         />
         <TabButton
           active={mobileTab === "care"}
           count={vm.selected ? 1 : 0}
-          onClick={() => setMobileTab("care")}
+          onClick={() => selectTab("care")}
           label="Care"
         />
         <TabButton
           active={mobileTab === "log"}
           count={0}
-          onClick={() => setMobileTab("log")}
+          onClick={() => selectTab("log")}
           label="Log"
         />
         <button type="button" className="mobile-end" onClick={endDay} disabled={vm.phase !== "day"}>
