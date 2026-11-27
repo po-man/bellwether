@@ -136,11 +136,17 @@ export function IntakePanel({
     <section className="panel panel-intake">
       <div className="panel-head">
         <h2>Intake</h2>
-        <span className="panel-count">{newcomers.length} new</span>
+        <span className="panel-count">{newcomers.length} new today</span>
       </div>
       <div className="panel-body">
         {newcomers.length === 0 && (
           <p className="empty-note">No new animals yet today. The corridor is quiet.</p>
+        )}
+        {newcomers.length > 0 && (
+          <p className="panel-hint">
+            New arrivals are placed automatically. You do not need to use an action on every
+            animal.
+          </p>
         )}
         <div className="chip-list">
           {newcomers.map((animal) => (

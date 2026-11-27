@@ -219,25 +219,33 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
       <nav className="mobile-tabs" aria-label="Panels">
         <TabButton
           active={mobileTab === "intake"}
-          count={vm.newcomers.length}
+          note={vm.newcomers.length > 0 ? `${vm.newcomers.length} new` : undefined}
+          ariaLabel={
+            vm.newcomers.length > 0
+              ? `Intake, ${vm.newcomers.length} new animals today, no action required`
+              : undefined
+          }
           onClick={() => selectTab("intake")}
           label="Intake"
         />
         <TabButton
           active={mobileTab === "desk"}
-          count={vm.adopters.length}
+          note={vm.adopters.length > 0 ? `${vm.adopters.length} waiting` : undefined}
+          ariaLabel={
+            vm.adopters.length > 0
+              ? `Desk, ${vm.adopters.length} adopters waiting`
+              : undefined
+          }
           onClick={() => selectTab("desk")}
           label="Desk"
         />
         <TabButton
           active={mobileTab === "care"}
-          count={0}
           onClick={() => selectTab("care")}
           label="Care"
         />
         <TabButton
           active={mobileTab === "log"}
-          count={0}
           onClick={() => selectTab("log")}
           label="Log"
         />
@@ -317,12 +325,14 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
 
 function TabButton({
   active,
-  count,
+  note,
+  ariaLabel,
   onClick,
   label,
 }: {
   active: boolean;
-  count: number;
+  note?: string;
+  ariaLabel?: string;
   onClick: () => void;
   label: string;
 }) {
@@ -332,9 +342,12 @@ function TabButton({
       className={`tab-btn${active ? " is-active" : ""}`}
       onClick={onClick}
       aria-current={active ? "page" : undefined}
+      aria-label={ariaLabel}
     >
-      {label}
-      {count > 0 && <span className="tab-count">{count}</span>}
+      <span className="tab-copy">
+        <span className="tab-label">{label}</span>
+        {note && <span className="tab-note">{note}</span>}
+      </span>
     </button>
   );
 }
