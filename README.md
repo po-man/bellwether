@@ -141,7 +141,7 @@ A real shelter takes in a median of 30 animals a day. The game runs **one wing**
 ## Design notes
 
 - **Paper-cut risograph:** layered paper shapes, halftone grain, letterpress labels, ledger lines. Palette: ink, paper, rust, sage, amber. The stage is SVG-like geometry drawn in Pixi, so it stays crisp and can be re-skinned.
-- **Responsive:** desktop three columns; tablet a full-width stage with tabbed panels; phone a sticky stage + footer with an `All / Dogs / Cats / Small` camera and a bottom tab bar. The lists remain the reliable place for names and actions.
+- **Responsive:** desktop three columns; tablet a full-width stage with tabbed panels; phone a sticky stage with a compact `All / Dogs / Cats / Small` + counts bar, a `Hide map` toggle, and a bottom tab bar. The lists remain the reliable place for names and actions.
 - **Enjoyable first:** no tutorial wall, no stat dump. Three numbers on the HUD, everything else diegetic. The first morning is playable immediately.
 - **The data reveal ladder:**
   1. Texture: case numbers, intake dates, `STRAY` stamps, found locations.
@@ -182,7 +182,7 @@ If you add analytics, wire `application/ports.ts` rather than touching the view.
 
 ## Known limits / next steps
 
-- The stage is a single wide room, laid out for 10 dog / 12 cat / 2 small kennels. A different capacity needs a layout config in `StageView`. On phones the sticky species camera makes each section readable; the foster room and full-room overview live under `All`. The lists remain the source of truth for names and actions.
+- The stage is a single wide room, laid out for 10 dog / 12 cat / 2 small kennels. A different capacity needs a layout config in `StageView`. On phones the sticky species camera makes each section readable; the foster room and full-room overview live under `All`. The compact bar can hide the map entirely when the lists need the screen. The lists remain the source of truth for names and actions.
 - No audio yet.
 - The adopter flow is one visit per person. A second "meet another animal" beat would soften the match failure rate.
 - The intake pool is spring-only. A seasonal scenario switch (kitten season vs winter) is a natural next scenario.
