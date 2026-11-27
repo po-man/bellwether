@@ -37,18 +37,68 @@ function wrap(
 ): number {
   const words = text.split(/\s+/);
   let line = "";
+  const flush = () => {
+    if (!line) return;
+    ctx.fillText(line, x, y);
+    y += lineHeight;
+    line = "";
+  };
+
   for (const word of words) {
+    if (!word) continue;
+    // A URL or case id can be wider than the column. Break it by character
+    // rather than letting it run out of the poster.
+    if (ctx.measureText(word).width > maxWidth) {
+      flush();
+      let chunk = "";
+      for (const char of word) {
+        const test = chunk + char;
+        if (chunk && ctx.measureText(test).width > maxWidth) {
+          ctx.fillText(chunk, x, y);
+          y += lineHeight;
+          chunk = char;
+        } else {
+          chunk = test;
+        }
+      }
+      line = chunk;
+      continue;
+    }
+
     const test = line ? `${line} ${word}` : word;
-    if (ctx.measureText(test).width > maxWidth && line) {
-      ctx.fillText(line, x, y);
-      y += lineHeight;
+    if (line && ctx.measureText(test).width > maxWidth) {
+      flush();
       line = word;
     } else {
       line = test;
     }
   }
-  if (line) ctx.fillText(line, x, y);
-  return y + lineHeight;
+
+  if (line) {
+    ctx.fillText(line, x, y);
+    y += lineHeight;
+  }
+  return y;
+}
+
+/**
+ * The headline is the one line the poster must not wrap. Shrink it until it
+ * fits rather than letting a long week title become two ragged lines.
+ */
+function fitHeadline(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  start = 78,
+  min = 52
+): number {
+  let size = start;
+  while (size > min) {
+    ctx.font = `700 ${size}px ${SERIF}`;
+    if (ctx.measureText(text).width <= maxWidth) break;
+    size -= 1;
+  }
+  return size;
 }
 
 function rule(ctx: CanvasRenderingContext2D, y: number, double = false) {
@@ -81,7 +131,7 @@ function drawCrest(ctx: CanvasRenderingContext2D) {
   ctx.strokeStyle = LINE;
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.roundRect(64, 40, 120, 84, 7);
+  ctx.roundRect(64, 40, 120, 100, 7);
   ctx.fill();
   ctx.stroke();
 
@@ -89,38 +139,37 @@ function drawCrest(ctx: CanvasRenderingContext2D) {
   ctx.strokeStyle = INK_SOFT;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(72, 82);
-  ctx.lineTo(124, 56);
-  ctx.lineTo(176, 82);
+  ctx.moveTo(72, 86);
+  ctx.lineTo(124, 58);
+  ctx.lineTo(176, 86);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
 
   ctx.fillStyle = PAPER;
   ctx.beginPath();
-  ctx.rect(78, 82, 92, 30);
+  ctx.rect(80, 86, 88, 32);
   ctx.fill();
   ctx.stroke();
 
   ctx.fillStyle = RUST;
   ctx.beginPath();
-  ctx.rect(140, 92, 14, 20);
+  ctx.rect(142, 96, 14, 22);
   ctx.fill();
 
   ctx.fillStyle = BLUE;
   ctx.beginPath();
-  ctx.rect(90, 90, 16, 13);
+  ctx.rect(92, 94, 16, 13);
   ctx.fill();
   ctx.strokeStyle = PAPER;
   ctx.stroke();
 
+  // Keep the label below the house body, not on top of it.
   ctx.fillStyle = INK_SOFT;
-  ctx.font = `700 9px ${SANS}`;
+  ctx.font = `700 8px ${SANS}`;
   ctx.textAlign = "center";
-  ctx.fillText("NORTH WING", 124, 116);
+  ctx.fillText("NORTH WING", 124, 132);
   ctx.textAlign = "left";
-
-
 }
 
 function drawMosaic(ctx: CanvasRenderingContext2D, vm: GameViewModel, top: number): number {
@@ -168,35 +217,58 @@ function drawMosaic(ctx: CanvasRenderingContext2D, vm: GameViewModel, top: numbe
     );
   }
 
+  const entries = MOSAIC.filter((item) => counts[item.key]).map((item) => ({
+    color: item.color as string | null,
+    text: `${item.label} ${counts[item.key]}`,
+  }));
+  const extra = tiles.length - shown;
+  if (extra > 0) entries.push({ color: null, text: `+${extra} more` });
+
   let legendY = top + rows * (tile + gap) + 30;
-  let legendX = 64;
+  const legendGap = 26;
+  const maxW = POSTER_WIDTH - 128;
   ctx.font = `500 18px ${SANS}`;
-  for (const item of MOSAIC) {
-    const count = counts[item.key];
-    if (!count) continue;
-    ctx.fillStyle = item.color;
-    ctx.beginPath();
-    ctx.rect(legendX, legendY - 12, 12, 12);
-    ctx.fill();
-    ctx.fillStyle = INK_SOFT;
-    const text = `${item.label} ${count}`;
-    ctx.fillText(text, legendX + 18, legendY);
-    legendX += 18 + ctx.measureText(text).width + 24;
-    if (legendX > POSTER_WIDTH - 190) {
-      legendX = 64;
-      legendY += 22;
+  const measured = entries.map((entry) => {
+    const textW = ctx.measureText(entry.text).width;
+    return {
+      ...entry,
+      markerW: entry.color ? 20 : 0,
+      width: (entry.color ? 20 : 0) + textW,
+    };
+  });
+
+  const legendRows: Array<{ items: typeof measured; width: number }> = [];
+  let row: typeof measured = [];
+  let rowWidth = 0;
+  for (const entry of measured) {
+    const add = row.length ? legendGap + entry.width : entry.width;
+    if (row.length && rowWidth + add > maxW) {
+      legendRows.push({ items: row, width: rowWidth });
+      row = [];
+      rowWidth = 0;
     }
+    rowWidth += row.length ? legendGap + entry.width : entry.width;
+    row.push(entry);
+  }
+  if (row.length) legendRows.push({ items: row, width: rowWidth });
+
+  for (const legendRow of legendRows) {
+    let x = (POSTER_WIDTH - legendRow.width) / 2;
+    for (const entry of legendRow.items) {
+      if (entry.color) {
+        ctx.fillStyle = entry.color;
+        ctx.beginPath();
+        ctx.rect(x, legendY - 12, 12, 12);
+        ctx.fill();
+      }
+      ctx.fillStyle = INK_SOFT;
+      ctx.fillText(entry.text, x + entry.markerW, legendY);
+      x += entry.width + legendGap;
+    }
+    legendY += 26;
   }
 
-  const extra = tiles.length - shown;
-  if (extra > 0) {
-    ctx.fillStyle = INK_SOFT;
-    ctx.font = `600 22px ${SANS}`;
-    ctx.textAlign = "right";
-    ctx.fillText(`+${extra} more`, POSTER_WIDTH - 64, legendY);
-    ctx.textAlign = "left";
-  }
-  return legendY + 50;
+  return legendY + 24;
 }
 
 function drawWeekRibbon(ctx: CanvasRenderingContext2D, vm: GameViewModel, top: number): number {
@@ -267,12 +339,12 @@ function drawSourceCell(
   ctx.fillText(labelText.toUpperCase(), x, y);
   ctx.fillStyle = INK;
   ctx.font = `400 21px ${SERIF}`;
-  return wrap(ctx, value, x, y + 23, maxWidth, 23);
+  return wrap(ctx, value, x, y + 26, maxWidth, 25);
 }
 
 /**
  * The whole week on one 9:16 page. Used by the mobile report preview and by
- * "Save the front page", so what the player sees is what they share.
+ * "Save and Share", so what the player sees is what they share.
  */
 export function drawReportPoster(ctx: CanvasRenderingContext2D, vm: GameViewModel): void {
   const report = vm.finalReport;
@@ -291,28 +363,25 @@ export function drawReportPoster(ctx: CanvasRenderingContext2D, vm: GameViewMode
   ctx.fillText("THE BELLWETHER LEDGER", POSTER_WIDTH / 2, 84);
   ctx.textAlign = "left";
 
-  ctx.fillStyle = INK_SOFT;
-  ctx.font = `500 18px ${SANS}`;
-  ctx.fillText(`WEEK ${vm.day} / ${vm.maxDays}  ·  ${vm.scenario.city.toUpperCase()}`, 64, 160);
-  ctx.textAlign = "right";
-  ctx.fillText("SUNDAY EDITION", POSTER_WIDTH - 64, 160);
-  ctx.textAlign = "left";
-  rule(ctx, 176, true);
+  // The dateline row is deliberately gone: the masthead and crest carry the
+  // top of the page, and the headline gets the space instead.
+  rule(ctx, 152);
 
-  // Headline and deck.
+  // Headline: shrink it until it holds on one line.
+  const headlineSize = fitHeadline(ctx, report.headline, 952);
   ctx.fillStyle = INK;
-  ctx.font = `700 86px ${SERIF}`;
-  let y = wrap(ctx, report.headline, 64, 258, 952, 94);
+  ctx.font = `700 ${headlineSize}px ${SERIF}`;
+  ctx.fillText(report.headline, 64, 220);
 
   ctx.fillStyle = INK_SOFT;
   ctx.font = `400 34px ${SERIF}`;
-  y = wrap(ctx, report.deck, 64, y + 14, 952, 43);
+  let y = wrap(ctx, report.deck, 64, 278, 952, 46);
 
   // The week in animals.
   ctx.fillStyle = RUST;
   ctx.font = `700 21px ${SANS}`;
-  ctx.fillText(`THE WEEK IN ${vm.totals.intakes} ANIMALS`, 64, y + 50);
-  y = drawMosaic(ctx, vm, y + 72);
+  ctx.fillText(`THE WEEK IN ${vm.totals.intakes} ANIMALS`, 64, y + 54);
+  y = drawMosaic(ctx, vm, y + 76);
 
   // Seven-day shape.
   ctx.fillStyle = INK_SOFT;
@@ -324,25 +393,27 @@ export function drawReportPoster(ctx: CanvasRenderingContext2D, vm: GameViewMode
   ctx.fillStyle = INK_SOFT;
   ctx.font = `700 21px ${SANS}`;
   ctx.fillText("YOUR WEEK", 64, y);
-  const statsTop = y + 30;
+  const statsTop = y + 36;
   const colW = 436;
+  const rowStep = 76;
   report.lines.forEach((line, index) => {
     const col = index % 2;
     const row = Math.floor(index / 2);
     const x = 64 + col * (colW + 48);
-    const rowY = statsTop + row * 64;
+    const rowY = statsTop + row * rowStep;
     ctx.fillStyle = INK_SOFT;
     ctx.font = `600 20px ${SANS}`;
     ctx.fillText(line.label.toUpperCase(), x, rowY);
     ctx.fillStyle = INK;
     ctx.font = `700 42px ${SERIF}`;
-    ctx.fillText(line.value, x, rowY + 38);
+    ctx.fillText(line.value, x, rowY + 46);
   });
-  const statsBottom = statsTop + 4 * 64 - 8;
-  rule(ctx, statsBottom + 18);
+  const statsRows = Math.ceil(report.lines.length / 2);
+  const statsBottom = statsTop + statsRows * rowStep - 10;
+  rule(ctx, statsBottom + 20);
 
   // Comparisons.
-  const compareTop = statsBottom + 52;
+  const compareTop = statsBottom + 58;
   ctx.fillStyle = INK_SOFT;
   ctx.font = `700 21px ${SANS}`;
   ctx.fillText("YOU / THE 2024 RECORDS", 64, compareTop);
@@ -366,7 +437,7 @@ export function drawReportPoster(ctx: CanvasRenderingContext2D, vm: GameViewMode
     ctx.fillText(comparison.real, 952, rowY);
     ctx.textAlign = "left";
     rule(ctx, rowY + 14);
-    rowY += 45;
+    rowY += 52;
   }
 
   // Sources, QR link, caveat and footer.
@@ -383,7 +454,7 @@ export function drawReportPoster(ctx: CanvasRenderingContext2D, vm: GameViewMode
   ctx.font = `700 17px ${SANS}`;
   ctx.fillText("THE NUMBERS BEHIND THE WEEK", 88, boxTop + 32);
 
-  const sourceTop = boxTop + 54;
+  const sourceTop = boxTop + 60;
   const leftX = 88;
   const rightX = 424;
   const sourceColW = 300;
@@ -392,29 +463,30 @@ export function drawReportPoster(ctx: CanvasRenderingContext2D, vm: GameViewMode
     sources[0] ? drawSourceCell(ctx, sources[0].label, sources[0].value, leftX, sourceTop, sourceColW) : sourceTop,
     sources[1] ? drawSourceCell(ctx, sources[1].label, sources[1].value, rightX, sourceTop, sourceColW) : sourceTop
   );
-  const row2Top = row1Bottom + 8;
+  const row2Top = row1Bottom + 12;
   const row2Bottom = Math.max(
     sources[2] ? drawSourceCell(ctx, sources[2].label, sources[2].value, leftX, row2Top, sourceColW) : row2Top,
     sources[3] ? drawSourceCell(ctx, sources[3].label, sources[3].value, rightX, row2Top, sourceColW) : row2Top
   );
   const methodBottom = sources[4]
-    ? drawSourceCell(ctx, sources[4].label, sources[4].value, leftX, row2Bottom + 8, 904)
+    ? drawSourceCell(ctx, sources[4].label, sources[4].value, leftX, row2Bottom + 12, 904)
     : row2Bottom;
 
-  ctx.fillStyle = INK_SOFT;
-  ctx.font = `italic 20px ${SERIF}`;
-  wrap(ctx, report.caveat, 88, methodBottom + 9, 904, 23);
-
-  const qrSize = 100;
-  const qrX = 850;
+  const qrSize = 160;
+  const qrX = POSTER_WIDTH - 64 - qrSize - 24;
   const qrY = boxTop + 50;
   drawQr(ctx, GAME_URL, qrX, qrY, qrSize);
   ctx.fillStyle = RUST;
-  ctx.font = `700 10px ${SANS}`;
-  ctx.fillText("PLAY THE WEEK", qrX, qrY + qrSize + 22);
+  ctx.font = `700 11px ${SANS}`;
+  ctx.fillText("PLAY THE WEEK", qrX, qrY + qrSize + 24);
   ctx.fillStyle = INK_SOFT;
   ctx.font = `500 10px ${SANS}`;
-  wrap(ctx, GAME_URL_DISPLAY, qrX, qrY + qrSize + 38, 158, 13);
+  const qrBottom = wrap(ctx, GAME_URL_DISPLAY, qrX, qrY + qrSize + 42, qrSize, 13);
+
+  // Keep the caveat clear of the QR caption on the right.
+  ctx.fillStyle = INK_SOFT;
+  ctx.font = `italic 21px ${SERIF}`;
+  wrap(ctx, report.caveat, 88, Math.max(methodBottom + 12, qrBottom + 8), 904, 25);
 
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2;
