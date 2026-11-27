@@ -10,11 +10,9 @@ import type {
 } from "../../contracts";
 import {
   AGE_LABEL,
-  BREED_LABEL,
   CONDITION_LABEL,
   INTAKE_LABEL,
   SPECIES_LABEL,
-  initials,
   stressWord,
 } from "../theme";
 import {
@@ -176,11 +174,12 @@ export function IntakePanel({
 }
 
 function preference(adopter: AdopterVM): string[] {
-  const out = [SPECIES_LABEL[adopter.species]];
-  out.push(adopter.age === "any" ? "any age" : AGE_LABEL[adopter.age].toLowerCase());
-  if (adopter.breed !== "any") out.push(BREED_LABEL[adopter.breed].toLowerCase());
-  if (adopter.color === "black") out.push("black coat");
-  return out;
+  // The card only carries the two tags that fit beside the name. Breed and
+  // colour preferences remain visible in the match dialog.
+  return [
+    SPECIES_LABEL[adopter.species],
+    adopter.age === "any" ? "any age" : AGE_LABEL[adopter.age].toLowerCase(),
+  ];
 }
 
 export function AdopterPanel({
@@ -204,20 +203,17 @@ export function AdopterPanel({
           {vm.adopters.map((adopter) => (
             <article key={adopter.id} className="adopter-card">
               <div className="adopter-main">
-                <div className="adopter-top">
-                  <span className="adopter-initials">{initials(adopter.name)}</span>
-                  <div>
-                    <strong>{adopter.name}</strong>
-                    <p className="adopter-quote">“{adopter.quote}”</p>
+                <div className="adopter-name-row">
+                  <strong>{adopter.name}</strong>
+                  <div className="adopter-prefs">
+                    {preference(adopter).map((p) => (
+                      <Tag key={p} tone="neutral">
+                        {p}
+                      </Tag>
+                    ))}
                   </div>
                 </div>
-                <div className="adopter-prefs">
-                  {preference(adopter).map((p) => (
-                    <Tag key={p} tone="neutral">
-                      {p}
-                    </Tag>
-                  ))}
-                </div>
+                <p className="adopter-quote">“{adopter.quote}”</p>
               </div>
               <button type="button" className="primary-btn small" onClick={() => onMatch(adopter.id)}>
                 Find a match

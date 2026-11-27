@@ -55,8 +55,15 @@ export class GameController {
     this.analytics = options.analytics ?? noopAnalytics;
     this.clock = options.clock ?? browserClock;
 
-    const restored = this.load();
-    this.state = restored ?? createGame(options.seed ?? randomSeed(), this.scenario, this.calibration);
+    // An explicit ?seed= is a deliberate request to start that week. It must
+    // win over localStorage, otherwise sharing a seed link does nothing when
+    // the browser already has a save.
+    const explicitSeed = options.seed;
+    const restored = explicitSeed === undefined ? this.load() : null;
+    if (explicitSeed !== undefined) this.storage.remove(SAVE_KEY);
+    this.state =
+      restored ??
+      createGame(explicitSeed ?? randomSeed(), this.scenario, this.calibration);
     this.store = new Store(toViewModel(this.state, this.calibration));
     if (restored) this.analytics.event("resume", { day: this.state.day });
     else this.persist();
