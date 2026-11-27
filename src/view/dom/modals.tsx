@@ -6,7 +6,6 @@ import type {
   MatchPreview,
 } from "../../contracts";
 import type { GameApi } from "../api";
-import { GAME_URL, GAME_URL_DISPLAY } from "../config";
 import { shareFrontPage } from "../share";
 import { drawReportPoster, POSTER_HEIGHT, POSTER_WIDTH } from "../report-poster";
 import {
@@ -160,6 +159,7 @@ function ReportPoster({ vm }: { vm: GameViewModel }) {
         width={POSTER_WIDTH}
         height={POSTER_HEIGHT}
         className="report-poster"
+        style={{ aspectRatio: `${POSTER_WIDTH} / ${POSTER_HEIGHT}` }}
         aria-label="Bellwether weekly report poster"
       />
       {report && (
@@ -181,17 +181,38 @@ function ReportPoster({ vm }: { vm: GameViewModel }) {
               </li>
             ))}
           </ul>
-          <ul>
-            {report.sources.map((source) => (
-              <li key={source.label}>
-                {source.label}: {source.value}
-              </li>
-            ))}
-          </ul>
-          <p>{report.caveat}</p>
         </div>
       )}
     </>
+  );
+}
+
+function ReportSources({ vm }: { vm: GameViewModel }) {
+  const report = vm.finalReport;
+  if (!report) return null;
+  const [source, window, records, matched, method] = report.sources;
+
+  return (
+    <section className="report-sources" aria-labelledby="report-sources-title">
+      <h3 id="report-sources-title">The numbers behind the week</h3>
+      <dl className="report-sources-grid">
+        {[source, window, records, matched].map((entry) =>
+          entry ? (
+            <div className="report-source" key={entry.label}>
+              <dt>{entry.label}</dt>
+              <dd>{entry.value}</dd>
+            </div>
+          ) : null
+        )}
+        {method && (
+          <div className="report-source report-source-method">
+            <dt>{method.label}</dt>
+            <dd>{method.value}</dd>
+          </div>
+        )}
+      </dl>
+      <p className="report-caveat">{report.caveat}</p>
+    </section>
   );
 }
 
@@ -223,10 +244,6 @@ function FinalReportActions({
       <button type="button" className="primary-btn" onClick={onShare} disabled={sharing}>
         {sharing ? "Preparing the page…" : "Save and Share"}
       </button>
-      <a className="report-link" href={GAME_URL} target="_blank" rel="noreferrer">
-        <strong>Play Bellwether</strong>
-        <span>{GAME_URL_DISPLAY}</span>
-      </a>
       <button type="button" className="ghost-btn" onClick={onArchive}>
         Open the archive
       </button>
@@ -266,6 +283,7 @@ export function FinalReportModal({
             </h2>
             <ReportPoster vm={vm} />
             <FinalReportActions vm={vm} onArchive={onArchive} onNewWeek={onNewWeek} />
+            <ReportSources vm={vm} />
           </div>
         ) : (
           <article className="newspaper final">
@@ -294,22 +312,10 @@ export function FinalReportModal({
                     <em>{c.real}</em>
                   </div>
                 ))}
-                <p className="compare-caveat">{report.caveat}</p>
               </div>
             </div>
-            <div className="sources-box">
-              <h3>The numbers behind the week</h3>
-              <p>{report.sources[0]?.value}</p>
-              <dl>
-                {report.sources.slice(1).map((s) => (
-                  <div key={s.label}>
-                    <dt>{s.label}</dt>
-                    <dd>{s.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
             <FinalReportActions vm={vm} onArchive={onArchive} onNewWeek={onNewWeek} />
+            <ReportSources vm={vm} />
             <p className="fine">
               Bellwether is invented. The probabilities are not. Every animal in the game is a
               composite; the archive has the real aggregates.

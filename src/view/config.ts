@@ -10,5 +10,3 @@ export const GAME_URL =
     : typeof window !== "undefined"
       ? window.location.origin + window.location.pathname
       : "";
-
-export const GAME_URL_DISPLAY = GAME_URL.replace(/^https?:\/\//, "").replace(/\/$/, "");

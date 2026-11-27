@@ -153,7 +153,7 @@ A real shelter takes in a median of 30 animals a day. The game runs **one wing**
 - **Paper-cut risograph:** layered paper shapes, halftone grain, letterpress labels, ledger lines. Palette: ink, paper, rust, sage, amber. The stage is SVG-like geometry drawn in Pixi, so it stays crisp and can be re-skinned.
 - **Responsive:** desktop three columns; tablet a full-width stage with tabbed panels; phone a pinned stage with a compact `All / Dogs / Cats / Small` + value/label counts bar and a bottom tab bar. The lists remain the reliable place for names and actions.
 - **Enjoyable first:** no tutorial wall, no stat dump. Three numbers on the HUD, everything else diegetic. The first morning is playable immediately.
-- **Weekly report:** a wide newspaper on desktop; on phones a single 9:16 poster with a shelter crest, an outcome mosaic and a seven-day ribbon. **Save and Share** exports that same 1080×1920 image, with no buttons inside the poster. The poster prints the build-time game URL and a QR code; the share text includes the URL too. Where file sharing is unavailable, the button downloads the PNG.
+- **Weekly report:** a wide newspaper on desktop; on phones a single 3:4 poster with a shelter crest, an enlarged outcome mosaic and a seven-day ribbon. **Save and Share** exports that same 1080×1440 image, with no buttons inside the poster. The poster carries the build-time game QR code; the sources and caveat sit below the report buttons. The share text includes the URL too. Where file sharing is unavailable, the button downloads the PNG.
 - **The data reveal ladder:**
   1. Texture: case numbers, intake dates, `STRAY` stamps, found locations.
   2. Pattern: pit-type dogs linger; neonates need a bottle-feeder; owner surrenders move faster.
