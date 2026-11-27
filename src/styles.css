@@ -315,6 +315,14 @@ p {
   min-height: 0;
 }
 
+@media (min-width: 1025px) {
+  /* Keep the stage anchored to the top of its column; growing side panels
+     must not re-center it. Below 1025px the layout is a different mode. */
+  .layout {
+    align-items: start;
+  }
+}
+
 .col {
   display: flex;
   flex-direction: column;
@@ -324,7 +332,7 @@ p {
 }
 
 .col-stage {
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .panel {
