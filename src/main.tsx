@@ -4,6 +4,8 @@ import scenario from "./data/scenario.json";
 import { GameController, seedFromUrl } from "./application/controller";
 import type { CalibrationData, Scenario } from "./domain/types";
 import { App } from "./view/dom/App";
+import { LocaleProvider } from "./i18n/LocaleProvider";
+import { detectLocale } from "./i18n";
 import "./styles.css";
 
 const controller = new GameController({
@@ -15,4 +17,10 @@ const controller = new GameController({
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing #root");
 
-createRoot(root).render(<App store={controller.store} api={controller} />);
+const initialLocale = detectLocale();
+
+createRoot(root).render(
+  <LocaleProvider initialLocale={initialLocale} onChange={controller.setLocale}>
+    <App store={controller.store} api={controller} />
+  </LocaleProvider>
+);

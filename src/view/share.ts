@@ -1,14 +1,16 @@
 import type { GameViewModel } from "../contracts";
 import { GAME_URL } from "./config";
+import type { MessageKey } from "../i18n";
 import { drawReportPoster, POSTER_HEIGHT, POSTER_WIDTH } from "./report-poster";
 
 const FILE_NAME = "bellwether-week.png";
-const SHARE_TITLE = "Bellwether — seven days, one shelter";
-const SHARE_TEXT = `I ran Bellwether for a week. Play it here: ${GAME_URL}`;
 
 type ShareOutcome = "shared" | "downloaded" | "cancelled";
 
-function renderPoster(vm: GameViewModel): HTMLCanvasElement | null {
+function renderPoster(
+  vm: GameViewModel,
+  t: (key: MessageKey, params?: Record<string, string | number>) => string
+): HTMLCanvasElement | null {
   if (!vm.finalReport) return null;
 
   const canvas = document.createElement("canvas");
@@ -17,7 +19,7 @@ function renderPoster(vm: GameViewModel): HTMLCanvasElement | null {
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
 
-  drawReportPoster(ctx, vm);
+  drawReportPoster(ctx, vm, t);
   return canvas;
 }
 
@@ -40,8 +42,11 @@ function downloadBlob(blob: Blob): void {
  * browser can share files we open the native sheet; otherwise we download the
  * PNG. A user-cancelled share stays cancelled instead of silently downloading.
  */
-export async function shareFrontPage(vm: GameViewModel): Promise<ShareOutcome> {
-  const canvas = renderPoster(vm);
+export async function shareFrontPage(
+  vm: GameViewModel,
+  t: (key: MessageKey, params?: Record<string, string | number>) => string
+): Promise<ShareOutcome> {
+  const canvas = renderPoster(vm, t);
   if (!canvas) return "cancelled";
 
   const blob = await canvasToBlob(canvas);
@@ -55,7 +60,11 @@ export async function shareFrontPage(vm: GameViewModel): Promise<ShareOutcome> {
     const file = new File([blob], FILE_NAME, { type: "image/png" });
     if (nav.canShare({ files: [file] })) {
       try {
-        await nav.share({ files: [file], title: SHARE_TITLE, text: SHARE_TEXT });
+        await nav.share({
+          files: [file],
+          title: t("share.title"),
+          text: t("share.text", { url: GAME_URL }),
+        });
         return "shared";
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") {

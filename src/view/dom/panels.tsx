@@ -8,17 +8,13 @@ import type {
   GameViewModel,
   LogVM,
 } from "../../contracts";
-import {
-  AGE_LABEL,
-  CONDITION_LABEL,
-  INTAKE_LABEL,
-  SPECIES_LABEL,
-  stressWord,
-} from "../theme";
+import { useI18n } from "../../i18n/LocaleProvider";
+import type { MessageKey } from "../../i18n";
 import {
   AnimalAvatar,
   AnimalChip,
   ConditionTag,
+  LanguageSwitch,
   Meter,
   SpeciesTag,
   Tag,
@@ -38,6 +34,7 @@ export function Header({
   onNewWeek: () => void;
   onEndDay: () => void;
 }) {
+  const { t } = useI18n();
   const headerRef = useRef<HTMLElement | null>(null);
   const dayName = vm.scenario.dayNames[(vm.day - 1) % vm.scenario.dayNames.length];
 
@@ -65,50 +62,51 @@ export function Header({
       <div className="brand">
         <span className="brand-mark">B</span>
         <span className="brand-text">
-          <strong>BELLWETHER</strong>
-          <small>North Wing · Est. 1974</small>
+          <strong>{t("brand.name")}</strong>
+          <small>{t("brand.sub")}</small>
           <small className="brand-day">
-            {dayName} · Day {vm.day}/{vm.maxDays}
+            {t("brand.day", { day: dayName, n: vm.day, max: vm.maxDays })}
           </small>
         </span>
       </div>
       <div className="dayline">
         <span className="dayname">{dayName}</span>
         <span className="daycount">
-          Day {vm.day} of {vm.maxDays}
+          {t("day.count", { n: vm.day, max: vm.maxDays })}
         </span>
       </div>
       <div className="hud">
         <div className="hud-item">
-          <span className="hud-label">Budget</span>
+          <span className="hud-label">{t("hud.budget")}</span>
           <strong className="hud-value">${vm.budget}</strong>
         </div>
         <div className="hud-item hud-morale">
-          <span className="hud-label">Morale</span>
+          <span className="hud-label">{t("hud.morale")}</span>
           <div className="hud-morale-row">
             <Meter value={vm.morale} tone={vm.morale < 30 ? "bad" : "good"} />
             <strong className="hud-value">{vm.morale}</strong>
           </div>
         </div>
         <div className="hud-item">
-          <span className="hud-label">Actions</span>
+          <span className="hud-label">{t("hud.actions")}</span>
           <strong className="hud-value">
             {vm.actionsLeft}/{vm.actionsMax}
           </strong>
         </div>
         <div className="hud-buttons">
           <button type="button" className="ghost-btn" onClick={onEndDay} disabled={vm.phase !== "day"}>
-            End day
+            {t("hud.endDay")}
           </button>
-          <button type="button" className="icon-btn" onClick={onHelp} title="How to play">
+          <button type="button" className="icon-btn help-btn" onClick={onHelp} title={t("hud.help")}>
             ?
           </button>
-          <button type="button" className="icon-btn" onClick={onArchive} title="The archive">
-            Archive
+          <button type="button" className="icon-btn" onClick={onArchive} title={t("hud.archive")}>
+            {t("hud.archive")}
           </button>
-          <button type="button" className="icon-btn" onClick={onNewWeek} title="Start a new week">
-            New week
+          <button type="button" className="icon-btn" onClick={onNewWeek} title={t("hud.newWeek")}>
+            {t("hud.newWeekShort")}
           </button>
+          <LanguageSwitch />
         </div>
       </div>
     </header>
@@ -130,23 +128,23 @@ export function IntakePanel({
   vm: GameViewModel;
   onSelect: (id: string) => void;
 }) {
+  const { t } = useI18n();
   const residents = residentsOf(vm);
   const newcomers = vm.newcomers;
   return (
     <section className="panel panel-intake">
       <div className="panel-head">
-        <h2>Intake</h2>
-        <span className="panel-count">{newcomers.length} new today</span>
+        <h2>{t("panel.intake.title")}</h2>
+        <span className="panel-count">
+          {t("panel.intake.count", { n: newcomers.length })}
+        </span>
       </div>
       <div className="panel-body">
         {newcomers.length === 0 && (
-          <p className="empty-note">No new animals yet today. The corridor is quiet.</p>
+          <p className="empty-note">{t("panel.intake.empty")}</p>
         )}
         {newcomers.length > 0 && (
-          <p className="panel-hint">
-            New arrivals are placed automatically. You do not need to use an action on every
-            animal.
-          </p>
+          <p className="panel-hint">{t("panel.intake.hint")}</p>
         )}
         <div className="chip-list">
           {newcomers.map((animal) => (
@@ -160,7 +158,7 @@ export function IntakePanel({
         </div>
         <details className="residents" open={newcomers.length === 0}>
           <summary>
-            All residents <span>{residents.length}</span>
+            {t("panel.intake.allResidents")} <span>{residents.length}</span>
           </summary>
           <div className="chip-list">
             {residents.map((animal) => (
@@ -179,12 +177,17 @@ export function IntakePanel({
   );
 }
 
-function preference(adopter: AdopterVM): string[] {
+function preference(
+  adopter: AdopterVM,
+  t: (key: MessageKey, params?: Record<string, string | number>) => string
+): string[] {
   // The card only carries the two tags that fit beside the name. Breed and
   // colour preferences remain visible in the match dialog.
   return [
-    SPECIES_LABEL[adopter.species],
-    adopter.age === "any" ? "any age" : AGE_LABEL[adopter.age].toLowerCase(),
+    t(`species.${adopter.species}` as MessageKey),
+    adopter.age === "any"
+      ? t("adopter.anyAgeLower")
+      : t(`age.${adopter.age}` as MessageKey).toLowerCase(),
   ];
 }
 
@@ -195,15 +198,18 @@ export function AdopterPanel({
   vm: GameViewModel;
   onMatch: (adopterId: string) => void;
 }) {
+  const { t } = useI18n();
   return (
     <section className="panel panel-adopters">
       <div className="panel-head">
-        <h2>At the desk</h2>
-        <span className="panel-count">{vm.adopters.length} waiting</span>
+        <h2>{t("panel.desk.title")}</h2>
+        <span className="panel-count">
+          {t("panel.desk.count", { n: vm.adopters.length })}
+        </span>
       </div>
       <div className="panel-body">
         {vm.adopters.length === 0 && (
-          <p className="empty-note">No adopters right now. The front room is still.</p>
+          <p className="empty-note">{t("panel.desk.empty")}</p>
         )}
         <div className="adopter-list">
           {vm.adopters.map((adopter) => (
@@ -212,7 +218,7 @@ export function AdopterPanel({
                 <div className="adopter-name-row">
                   <strong>{adopter.name}</strong>
                   <div className="adopter-prefs">
-                    {preference(adopter).map((p) => (
+                    {preference(adopter, t).map((p) => (
                       <Tag key={p} tone="neutral">
                         {p}
                       </Tag>
@@ -222,7 +228,7 @@ export function AdopterPanel({
                 <p className="adopter-quote">“{adopter.quote}”</p>
               </div>
               <button type="button" className="primary-btn small" onClick={() => onMatch(adopter.id)}>
-                Find a match
+                {t("match.find")}
               </button>
             </article>
           ))}
@@ -239,6 +245,15 @@ function ActionButton({
   action: ActionVM;
   onAction: (id: ActionId) => void;
 }) {
+  const { t } = useI18n();
+  const meta =
+    action.ap === 0
+      ? t("action.meta.free")
+      : action.id === "euthanize"
+        ? t("action.meta.oneMorale")
+        : action.cost > 0
+          ? t("action.meta.oneCost", { cost: action.cost })
+          : t("action.meta.oneFree");
   return (
     <button
       type="button"
@@ -249,10 +264,7 @@ function ActionButton({
     >
       <span className="action-top">
         <span className="action-label">{action.label}</span>
-        <span className="action-meta">
-          {action.cost > 0 ? `$${action.cost}` : "free"}
-          {action.ap > 0 ? ` · ${action.ap} AP` : ""}
-        </span>
+        <span className="action-meta">{meta}</span>
       </span>
       <span className="action-hint">
         {action.disabled && action.reason ? action.reason : action.hint}
@@ -276,6 +288,7 @@ export function DetailPanel({
   onArchive: () => void;
   onGlossary: () => void;
 }) {
+  const { t } = useI18n();
   const a = vm.selected;
   const bodyRef = useRef<HTMLDivElement | null>(null);
 
@@ -287,40 +300,37 @@ export function DetailPanel({
     return (
       <section className="panel panel-detail">
         <div className="panel-head">
-          <h2>The floor</h2>
+          <h2>{t("panel.detail.title")}</h2>
         </div>
         <div className="panel-body">
           <div className="empty-detail">
-            <p className="eyebrow">Nothing selected</p>
-            <p>
-              Tap an animal on the floor plan, or pick one from the intake list. The panel will
-              show its record and what you can do today.
-            </p>
+            <p className="eyebrow">{t("panel.detail.nothing")}</p>
+            <p>{t("panel.detail.empty")}</p>
             <div className="shelter-glance">
               <div>
-                <span>Kennels</span>
+                <span>{t("panel.detail.kennels")}</span>
                 <strong>
                   {vm.kennels.filter((k) => k.animal).length}/{vm.kennels.length}
                 </strong>
               </div>
               <div>
-                <span>Foster</span>
+                <span>{t("panel.detail.foster")}</span>
                 <strong>
                   {vm.fosters.filter((f) => f.animal).length}/{vm.fosters.length}
                 </strong>
               </div>
               <div>
-                <span>Corridor</span>
+                <span>{t("panel.detail.corridor")}</span>
                 <strong className={vm.overflow.length > vm.scenario.corridorCapacity ? "bad" : ""}>
                   {vm.overflow.length}/{vm.scenario.corridorCapacity}
                 </strong>
               </div>
             </div>
             <button type="button" className="ghost-btn wide" onClick={onArchive}>
-              Open the archive
+              {t("panel.detail.openArchive")}
             </button>
             <button type="button" className="action-glossary-link" onClick={onGlossary}>
-              What do the actions do?
+              {t("panel.detail.glossary")}
             </button>
           </div>
         </div>
@@ -331,7 +341,7 @@ export function DetailPanel({
   return (
     <section className="panel panel-detail">
       <div className="panel-head">
-        <h2>Record</h2>
+        <h2>{t("panel.record.title")}</h2>
         <span className="panel-count">{a.caseNo}</span>
       </div>
       <div className="panel-body" ref={bodyRef} key={a.id}>
@@ -341,42 +351,63 @@ export function DetailPanel({
             <h3>{a.name}</h3>
             <div className="tag-row">
               <SpeciesTag animal={a} />
-              <Tag tone="neutral">{AGE_LABEL[a.age]}</Tag>
+              <Tag tone="neutral">{t(`age.${a.age}` as MessageKey)}</Tag>
               <ConditionTag animal={a} />
-              {a.breed === "pit" && <Tag tone="info">PIT-TYPE</Tag>}
-              {statusTag(a)}
+              {a.breed === "pit" && <Tag tone="info">{t("status.pitType")}</Tag>}
+              {statusTag(a, t)}
             </div>
           </div>
         </div>
         <p className="detail-story">{a.story}</p>
         <dl className="detail-facts">
           <div>
-            <dt>Breed</dt>
+            <dt>{t("panel.record.breed")}</dt>
             <dd>{a.breedLabel}</dd>
           </div>
           <div>
-            <dt>Colour</dt>
+            <dt>{t("panel.record.colour")}</dt>
             <dd>{a.colorLabel}</dd>
           </div>
           <div>
-            <dt>Intake</dt>
-            <dd>{INTAKE_LABEL[a.intake]}</dd>
+            <dt>{t("panel.record.intake")}</dt>
+            <dd>{t(`intake.${a.intake}` as MessageKey)}</dd>
           </div>
           <div>
-            <dt>Days here</dt>
+            <dt>{t("panel.record.days")}</dt>
             <dd>{a.daysInShelter}</dd>
           </div>
         </dl>
         <div className="stress-row">
           <span>
-            Stress <strong>{stressWord(a.stress)}</strong>
+            {t("panel.record.stress")}{" "}
+            <strong>
+              {t(
+                a.stress >= 80
+                  ? "stress.breaking"
+                  : a.stress >= 60
+                    ? "stress.stressed"
+                    : a.stress >= 40
+                      ? "stress.settling"
+                      : "stress.calm"
+              )}
+            </strong>
           </span>
           <Meter value={a.stress} tone={a.stress > 70 ? "bad" : a.stress > 45 ? "info" : "good"} />
         </div>
         {a.condition !== "normal" && (
-          <p className="note-line">Condition: {CONDITION_LABEL[a.condition]}. A clinic visit may help.</p>
+          <p className="note-line">
+            {t("panel.record.condition", {
+              condition: t(`condition.${a.condition}` as MessageKey),
+            })}
+          </p>
         )}
-        {a.bioDays > 0 && <p className="note-line good">Fresh bio and photos for {a.bioDays} more day(s).</p>}
+        {a.bioDays > 0 && (
+          <p className="note-line good">
+            {t(a.bioDays === 1 ? "panel.record.bio.one" : "panel.record.bio.other", {
+              n: a.bioDays,
+            })}
+          </p>
+        )}
 
         <div className="action-grid">
           {vm.actions.map((action) => (
@@ -387,14 +418,19 @@ export function DetailPanel({
             />
           ))}
         </div>
-        {vm.actionsLeft === 0 && <p className="note-line">No staff actions left today. End the day, or keep talking to adopters.</p>}
+        {vm.actionsLeft === 0 && (
+          <p className="note-line">{t("panel.record.noActions")}</p>
+        )}
 
         <div className="record-links">
           <button type="button" className="case-link" onClick={onTruth}>
-            Case {a.caseNo} · {a.similar} similar {a.similar === 1 ? "record" : "records"}
+            {t(a.similar === 1 ? "panel.record.case.one" : "panel.record.case.other", {
+              caseNo: a.caseNo,
+              n: a.similar,
+            })}
           </button>
           <button type="button" className="action-glossary-link" onClick={onGlossary}>
-            What do these actions do?
+            {t("panel.record.glossary")}
           </button>
         </div>
       </div>
@@ -403,10 +439,11 @@ export function DetailPanel({
 }
 
 export function LogPanel({ vm }: { vm: GameViewModel }) {
+  const { t } = useI18n();
   return (
     <section className="panel panel-log">
       <div className="panel-head">
-        <h2>Notebook</h2>
+        <h2>{t("panel.log.title")}</h2>
         <span className="panel-count">{vm.log.length}</span>
       </div>
       <div className="panel-body">
@@ -423,37 +460,31 @@ export function LogPanel({ vm }: { vm: GameViewModel }) {
   );
 }
 
-const MEMOS = [
-  "The Ledger wants a number by Sunday. Keep the corridor clear and the front room honest.",
-  "The bottle-feeder is worth more than the kennel. Remember that when the kittens come.",
-  "A bad match costs a day. A good one frees a kennel for a week.",
-  "The council asked how many animals we moved. I told them to read the report.",
-  "If the pit-type dogs are still here on Friday, we call the partner. Not before.",
-  "One more day. Then the Ledger runs the front page.",
-  "Write it down. All of it.",
-];
+const MEMOS: MessageKey[] = ["memo.1", "memo.2", "memo.3", "memo.4", "memo.5", "memo.6", "memo.7"];
 
 export function MemoPanel({ vm }: { vm: GameViewModel }) {
+  const { t } = useI18n();
   const memo = MEMOS[Math.min(MEMOS.length - 1, vm.day - 1)];
   return (
     <section className="panel panel-memo">
       <div className="panel-head">
-        <h2>Memo</h2>
+        <h2>{t("panel.memo.title")}</h2>
         <span className="panel-count">R. Okonkwo</span>
       </div>
       <div className="panel-body">
-        <p className="memo-quote">“{memo}”</p>
-        <p className="memo-sign">— shelter manager, north wing</p>
+        <p className="memo-quote">“{t(memo)}”</p>
+        <p className="memo-sign">{t("panel.memo.sign")}</p>
       </div>
     </section>
   );
 }
 
 export function WeekStrip({ vm }: { vm: GameViewModel }) {
+  const { t } = useI18n();
   return (
     <section className="week-strip">
       <div className="week-strip-head">
-        <h2>This week</h2>
+        <h2>{t("week.title")}</h2>
         <span>
           {vm.day} / {vm.maxDays}
         </span>
@@ -469,39 +500,41 @@ export function WeekStrip({ vm }: { vm: GameViewModel }) {
               key={name}
               className={`${isToday ? "is-today" : ""}${summary ? " is-done" : ""}${day > vm.day ? " is-future" : ""}`}
             >
-              <span className="week-day-name">{name.slice(0, 3)}</span>
+              <span className="week-day-name">
+                {vm.scenario.dayNamesShort[i] ?? name.slice(0, 3)}
+              </span>
               <span className="week-day-dot">{summary ? moved : isToday ? "·" : ""}</span>
-              <span className="week-day-sub">{summary ? `${summary.intakes} in` : ""}</span>
+              <span className="week-day-sub">
+                {summary ? t("week.in", { n: summary.intakes }) : ""}
+              </span>
             </li>
           );
         })}
       </ol>
       <div className="week-totals">
         <div>
-          <span>Moved out</span>
+          <span>{t("week.movedOut")}</span>
           <strong>{vm.totals.movedOut}</strong>
         </div>
         <div>
-          <span>Euthanised</span>
+          <span>{t("week.euthanised")}</span>
           <strong>{vm.totals.euthanized}</strong>
         </div>
         <div>
-          <span>Welfare</span>
+          <span>{t("week.welfare")}</span>
           <strong>{vm.totals.welfare}</strong>
         </div>
       </div>
-      <p className="week-note">
-        The Ledger runs the front page on Sunday. Until then, the notebook is the record.
-      </p>
+      <p className="week-note">{t("week.note")}</p>
     </section>
   );
 }
 
-const STAGE_VIEWS: Array<{ id: StageFocus; label: string }> = [
-  { id: "all", label: "All" },
-  { id: "dog", label: "Dogs" },
-  { id: "cat", label: "Cats" },
-  { id: "small", label: "Small" },
+const STAGE_VIEWS: Array<{ id: StageFocus; label: MessageKey }> = [
+  { id: "all", label: "stage.camera.all" },
+  { id: "dog", label: "stage.camera.dog" },
+  { id: "cat", label: "stage.camera.cat" },
+  { id: "small", label: "stage.camera.small" },
 ];
 
 export function MobileStageBar({
@@ -513,11 +546,12 @@ export function MobileStageBar({
   focus: StageFocus;
   onFocus: (focus: StageFocus) => void;
 }) {
+  const { t } = useI18n();
   const occupied = vm.kennels.filter((k) => k.animal).length;
   const fosters = vm.fosters.filter((f) => f.animal).length;
   return (
     <div className="mobile-stage-bar">
-      <div className="stage-camera" role="group" aria-label="Stage view">
+      <div className="stage-camera" role="group" aria-label={t("stage.view")}>
         {STAGE_VIEWS.map((view) => (
           <button
             key={view.id}
@@ -526,7 +560,7 @@ export function MobileStageBar({
             onClick={() => onFocus(view.id)}
             aria-pressed={focus === view.id}
           >
-            {view.label}
+            {t(view.label)}
           </button>
         ))}
       </div>
@@ -535,23 +569,23 @@ export function MobileStageBar({
           <strong>
             {occupied}/{vm.kennels.length}
           </strong>
-          <em>kennels</em>
+          <em>{t("stage.kennels")}</em>
         </span>
         <span>
           <strong>
             {fosters}/{vm.fosters.length}
           </strong>
-          <em>foster</em>
+          <em>{t("stage.foster")}</em>
         </span>
         <span className={vm.overflow.length > vm.scenario.corridorCapacity ? "bad" : ""}>
           <strong>
             {vm.overflow.length}/{vm.scenario.corridorCapacity}
           </strong>
-          <em>corridor</em>
+          <em>{t("stage.corridor")}</em>
         </span>
         <span>
           <strong>{vm.morale}</strong>
-          <em>morale</em>
+          <em>{t("stage.morale")}</em>
         </span>
       </div>
     </div>
@@ -561,22 +595,33 @@ export function MobileStageBar({
 export function StageFooter({ vm }: { vm: GameViewModel }) {
   const occupied = vm.kennels.filter((k) => k.animal).length;
   const fosters = vm.fosters.filter((f) => f.animal).length;
+  const { t } = useI18n();
   const density = vm.kennels.length ? Math.round((occupied / vm.kennels.length) * 100) : 0;
   return (
     <div className="stage-footer">
       <span>
-        <strong>{occupied}</strong>/{vm.kennels.length} kennels · {density}% full
+        {t("stageFooter.full", {
+          occupied,
+          total: vm.kennels.length,
+          density,
+        })}
       </span>
       <span>
-        <strong>{fosters}</strong>/{vm.fosters.length} foster homes
+        {t("stageFooter.foster", {
+          fosters,
+          total: vm.fosters.length,
+        })}
       </span>
       <span className={vm.overflow.length > vm.scenario.corridorCapacity ? "bad" : ""}>
-        <strong>{vm.overflow.length}</strong>/{vm.scenario.corridorCapacity} in the corridor
+        {t("stageFooter.corridor", {
+          n: vm.overflow.length,
+          cap: vm.scenario.corridorCapacity,
+        })}
       </span>
       <span className={vm.morale < 30 ? "bad" : ""}>
-        <strong>{vm.morale}</strong> morale
+        {t("stageFooter.morale", { n: vm.morale })}
       </span>
-      <span className="stage-hint">Tap an animal to open its record.</span>
+      <span className="stage-hint">{t("stage.hint")}</span>
     </div>
   );
 }

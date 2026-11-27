@@ -17,8 +17,8 @@
   --blue: #5f7f8f;
   --red: #a63a2b;
   --green: #4f6b4a;
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --sans: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif TC", "Songti TC", "PingFang HK", serif;
+  --sans: "Avenir Next", "Segoe UI", system-ui, -apple-system, "PingFang HK", "Noto Sans TC", sans-serif;
   --line: rgba(33, 29, 25, 0.16);
   --line-strong: rgba(33, 29, 25, 0.32);
   --shadow: 0 1px 0 rgba(33, 29, 25, 0.06), 0 10px 24px rgba(33, 29, 25, 0.07);
@@ -1346,6 +1346,37 @@ p {
   text-decoration: none;
 }
 
+.lang-switch {
+  display: inline-flex;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  background: var(--paper);
+}
+
+.lang-switch button {
+  min-width: 26px;
+  padding: 4px 5px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.lang-switch button.is-active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.modal-lang {
+  display: flex;
+  justify-content: center;
+  margin: 10px 0;
+}
+
 .report-sources {
   margin-top: 16px;
   padding: 14px;
@@ -2177,7 +2208,7 @@ p {
   .hud-buttons .icon-btn {
     display: none;
   }
-  .hud-buttons .icon-btn[title="How to play"] {
+  .hud-buttons .help-btn {
     display: inline-block;
     padding: 5px 7px;
   }
@@ -2544,4 +2575,10 @@ p {
 html,
 body {
   touch-action: pan-x pan-y;
+}
+
+@media (max-width: 380px) {
+  .hud-buttons .lang-switch {
+    display: none;
+  }
 }

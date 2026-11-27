@@ -8,13 +8,17 @@ import type {
 import type { GameApi } from "../api";
 import { shareFrontPage } from "../share";
 import { drawReportPoster, POSTER_HEIGHT, POSTER_WIDTH } from "../report-poster";
+import { useI18n } from "../../i18n/LocaleProvider";
+import type { MessageKey } from "../../i18n";
+import { initials } from "../theme";
 import {
-  AGE_LABEL,
-  BREED_LABEL,
-  SPECIES_LABEL,
-  initials,
-} from "../theme";
-import { AnimalAvatar, FosterChip, Meter, Modal, Tag } from "./ui";
+  AnimalAvatar,
+  FosterChip,
+  LanguageSwitch,
+  Meter,
+  Modal,
+  Tag,
+} from "./ui";
 
 export function IntroModal({
   open,
@@ -25,12 +29,13 @@ export function IntroModal({
   vm: GameViewModel;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <Modal open={open} className="modal-intro" labelledBy="intro-title">
-      <div className="intro-stamp">OPEN ADMISSION</div>
-      <p className="eyebrow">Bellwether Community Shelter · North Wing</p>
-      <h1 id="intro-title">Bellwether</h1>
-      <p className="intro-sub">Seven days. One shelter.</p>
+      <div className="intro-stamp">{t("intro.stamp")}</div>
+      <p className="eyebrow">{t("intro.eyebrow")}</p>
+      <h1 id="intro-title">{t("intro.title")}</h1>
+      <p className="intro-sub">{t("intro.sub")}</p>
       <p className="intro-copy">{vm.scenario.intro}</p>
       <ol className="how-list">
         {vm.scenario.howTo.slice(0, 3).map((line, i) => (
@@ -41,8 +46,11 @@ export function IntroModal({
         ))}
       </ol>
       <p className="fine">{vm.scenario.contentWarning}</p>
+      <div className="modal-lang">
+        <LanguageSwitch />
+      </div>
       <button type="button" className="primary-btn wide" onClick={onClose}>
-        Begin the week
+        {t("intro.begin")}
       </button>
     </Modal>
   );
@@ -57,35 +65,39 @@ export function HelpModal({
   vm: GameViewModel;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <Modal open={open} onClose={onClose} className="modal-help" labelledBy="help-title">
-      <p className="eyebrow">The short version</p>
-      <h2 id="help-title">How the week works</h2>
+      <p className="eyebrow">{t("help.eyebrow")}</p>
+      <h2 id="help-title">{t("help.title")}</h2>
       <div className="help-grid">
         <div>
           <span className="help-num">01</span>
-          <strong>Read the room</strong>
-          <p>Tap an animal on the floor plan. Its record opens on the right.</p>
+          <strong>{t("help.step1.title")}</strong>
+          <p>{t("help.step1.body")}</p>
         </div>
         <div>
           <span className="help-num">02</span>
-          <strong>Spend two actions</strong>
-          <p>Foster, clinic, transfer, or refresh a bio. The adoption floor is free.</p>
+          <strong>{t("help.step2.title")}</strong>
+          <p>{t("help.step2.body")}</p>
         </div>
         <div>
           <span className="help-num">03</span>
-          <strong>Work the desk</strong>
-          <p>Adopters arrive with preferences. A good match goes home; a bad one leaves.</p>
+          <strong>{t("help.step3.title")}</strong>
+          <p>{t("help.step3.body")}</p>
         </div>
         <div>
           <span className="help-num">04</span>
-          <strong>End the day</strong>
-          <p>Overnight, stress and the real outcome odds do their work. Then read the report.</p>
+          <strong>{t("help.step4.title")}</strong>
+          <p>{t("help.step4.body")}</p>
         </div>
       </div>
       <p className="fine">{vm.scenario.contentWarning}</p>
+      <div className="modal-lang">
+        <LanguageSwitch />
+      </div>
       <button type="button" className="primary-btn wide" onClick={onClose}>
-        Back to the floor
+        {t("help.back")}
       </button>
     </Modal>
   );
@@ -98,16 +110,17 @@ export function NightReportModal({
   vm: GameViewModel;
   onNext: () => void;
 }) {
+  const { t } = useI18n();
   const report = vm.report;
   return (
     <Modal open={!!report} className="modal-report" labelledBy="report-title">
       {report && (
         <article className="newspaper">
-          <div className="masthead">THE BELLWETHER LEDGER</div>
+          <div className="masthead">{t("night.masthead")}</div>
           <div className="dateline">
             <span>{vm.scenario.dayNames[(report.day - 1) % vm.scenario.dayNames.length]}</span>
-            <span>Night desk · Day {report.day}</span>
-            <span>Price: one favour</span>
+            <span>{t("night.dateline", { n: report.day })}</span>
+            <span>{t("night.price")}</span>
           </div>
           <h2 id="report-title">{report.headline}</h2>
           <div className="report-lines">
@@ -127,7 +140,7 @@ export function NightReportModal({
           )}
           {report.realNote && (
             <aside className="real-note">
-              <span>From the archive</span>
+              <span>{t("night.fromArchive")}</span>
               {report.realNote}
             </aside>
           )}
@@ -141,6 +154,7 @@ export function NightReportModal({
 }
 
 function ReportPoster({ vm }: { vm: GameViewModel }) {
+  const { t } = useI18n();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const report = vm.finalReport;
 
@@ -149,8 +163,8 @@ function ReportPoster({ vm }: { vm: GameViewModel }) {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    drawReportPoster(ctx, vm);
-  }, [vm]);
+    drawReportPoster(ctx, vm, t);
+  }, [vm, t]);
 
   return (
     <>
@@ -160,7 +174,7 @@ function ReportPoster({ vm }: { vm: GameViewModel }) {
         height={POSTER_HEIGHT}
         className="report-poster"
         style={{ aspectRatio: `${POSTER_WIDTH} / ${POSTER_HEIGHT}` }}
-        aria-label="Bellwether weekly report poster"
+        aria-label={t("poster.aria")}
       />
       {report && (
         <div className="sr-only">
@@ -188,13 +202,14 @@ function ReportPoster({ vm }: { vm: GameViewModel }) {
 }
 
 function ReportSources({ vm }: { vm: GameViewModel }) {
+  const { t } = useI18n();
   const report = vm.finalReport;
   if (!report) return null;
   const [source, window, records, matched, method] = report.sources;
 
   return (
     <section className="report-sources" aria-labelledby="report-sources-title">
-      <h3 id="report-sources-title">The numbers behind the week</h3>
+      <h3 id="report-sources-title">{t("final.sourcesTitle")}</h3>
       <dl className="report-sources-grid">
         {[source, window, records, matched].map((entry) =>
           entry ? (
@@ -225,6 +240,7 @@ function FinalReportActions({
   onArchive: () => void;
   onNewWeek: () => void;
 }) {
+  const { t } = useI18n();
   const report = vm.finalReport;
   const [sharing, setSharing] = useState(false);
   if (!report) return null;
@@ -233,7 +249,7 @@ function FinalReportActions({
     if (sharing) return;
     setSharing(true);
     try {
-      await shareFrontPage(vm);
+      await shareFrontPage(vm, t);
     } finally {
       setSharing(false);
     }
@@ -242,16 +258,16 @@ function FinalReportActions({
   return (
     <div className="final-actions">
       <button type="button" className="primary-btn" onClick={onShare} disabled={sharing}>
-        {sharing ? "Preparing the page…" : "Save and Share"}
+        {sharing ? t("final.preparing") : t("final.save")}
       </button>
       <button type="button" className="ghost-btn" onClick={onArchive}>
-        Open the archive
+        {t("final.openArchive")}
       </button>
       <a className="ghost-btn" href={report.cta.url} target="_blank" rel="noreferrer">
         {report.cta.label}
       </a>
       <button type="button" className="ghost-btn" onClick={onNewWeek}>
-        Play another week
+        {t("final.playAnother")}
       </button>
     </div>
   );
@@ -268,6 +284,7 @@ export function FinalReportModal({
   onArchive: () => void;
   onNewWeek: () => void;
 }) {
+  const { t } = useI18n();
   const report = vm.finalReport;
   return (
     <Modal
@@ -287,10 +304,10 @@ export function FinalReportModal({
           </div>
         ) : (
           <article className="newspaper final">
-            <div className="masthead">THE BELLWETHER LEDGER</div>
+            <div className="masthead">{t("final.masthead")}</div>
             <div className="dateline">
-              <span>Sunday edition</span>
-              <span>Day {vm.maxDays} of {vm.maxDays}</span>
+              <span>{t("final.sunday")}</span>
+              <span>{t("final.day", { max: vm.maxDays })}</span>
             </div>
             <h2 id="final-title">{report.headline}</h2>
             <p className="final-deck">{report.deck}</p>
@@ -304,7 +321,7 @@ export function FinalReportModal({
                 ))}
               </div>
               <div className="final-compare">
-                <h3>You / the 2024 records</h3>
+                <h3>{t("final.compareTitle")}</h3>
                 {report.comparisons.map((c) => (
                   <div key={c.label} className="compare-row">
                     <span>{c.label}</span>
@@ -316,10 +333,7 @@ export function FinalReportModal({
             </div>
             <FinalReportActions vm={vm} onArchive={onArchive} onNewWeek={onNewWeek} />
             <ReportSources vm={vm} />
-            <p className="fine">
-              Bellwether is invented. The probabilities are not. Every animal in the game is a
-              composite; the archive has the real aggregates.
-            </p>
+            <p className="fine">{t("final.fine")}</p>
           </article>
         )
       )}
@@ -336,34 +350,34 @@ export function ArchiveModal({
   vm: GameViewModel;
   onClose: () => void;
 }) {
+  const { t, locale } = useI18n();
   const stats = vm.archive.stats;
   const numeric = (value: string) => Number.parseFloat(value.replace("%", "")) || 0;
+  const number = (value: number) =>
+    new Intl.NumberFormat(locale === "zh-HK" ? "zh-HK" : "en").format(value);
   return (
     <Modal open={open} onClose={onClose} className="modal-archive" labelledBy="archive-title">
-      <p className="eyebrow">The arithmetic</p>
-      <h2 id="archive-title">The archive</h2>
-      <p className="archive-lead">
-        Bellwether is a fictional city. Its shelter's odds are estimated from real intake and
-        outcome records. This is the back of the front page.
-      </p>
+      <p className="eyebrow">{t("archive.eyebrow")}</p>
+      <h2 id="archive-title">{t("archive.title")}</h2>
+      <p className="archive-lead">{t("archive.lead")}</p>
 
       <div className="archive-bars">
         <div>
-          <span>Dog adoption</span>
+          <span>{t("archive.dogAdoption")}</span>
           <div className="bar">
             <i style={{ width: `${numeric(stats.dogAdoption)}%` }} />
           </div>
           <strong>{stats.dogAdoption}</strong>
         </div>
         <div>
-          <span>Cat adoption</span>
+          <span>{t("archive.catAdoption")}</span>
           <div className="bar">
             <i style={{ width: `${numeric(stats.catAdoption)}%` }} />
           </div>
           <strong>{stats.catAdoption}</strong>
         </div>
         <div>
-          <span>Pit-type dogs</span>
+          <span>{t("archive.pitType")}</span>
           <div className="bar">
             <i style={{ width: `${numeric(stats.pitAdoption)}%` }} />
           </div>
@@ -374,38 +388,41 @@ export function ArchiveModal({
       <div className="archive-grid">
         {vm.archive.stats && (
           <>
-            <div><span>Median stay, dog</span><strong>{stats.dogLos} days</strong></div>
-            <div><span>Median stay, cat</span><strong>{stats.catLos} days</strong></div>
-            <div><span>Pit-type stay</span><strong>{stats.pitLos} days</strong></div>
-            <div><span>Black cat adoption</span><strong>{stats.blackCatAdoption}</strong></div>
-            <div><span>Other cat adoption</span><strong>{stats.otherCatAdoption}</strong></div>
-            <div><span>Owner surrender</span><strong>{stats.surrenderAdoption}</strong></div>
-            <div><span>Stray</span><strong>{stats.strayAdoption}</strong></div>
-            <div><span>Neonatal</span><strong>{stats.neonatalTransfer}</strong></div>
-            <div><span>Daily intake, median</span><strong>{stats.dailyMedian}</strong></div>
-            <div><span>Daily intake, p90</span><strong>{stats.dailyP90}</strong></div>
+            <div><span>{t("archive.dogLos")}</span><strong>{t("report.final.dayCount.other", { n: stats.dogLos })}</strong></div>
+            <div><span>{t("archive.catLos")}</span><strong>{t("report.final.dayCount.other", { n: stats.catLos })}</strong></div>
+            <div><span>{t("archive.pitLos")}</span><strong>{t("report.final.dayCount.other", { n: stats.pitLos })}</strong></div>
+            <div><span>{t("archive.blackCat")}</span><strong>{stats.blackCatAdoption}</strong></div>
+            <div><span>{t("archive.otherCat")}</span><strong>{stats.otherCatAdoption}</strong></div>
+            <div><span>{t("archive.surrender")}</span><strong>{stats.surrenderAdoption}</strong></div>
+            <div><span>{t("archive.stray")}</span><strong>{stats.strayAdoption}</strong></div>
+            <div><span>{t("archive.neonatal")}</span><strong>{stats.neonatalTransfer}</strong></div>
+            <div><span>{t("archive.dailyMedian")}</span><strong>{stats.dailyMedian}</strong></div>
+            <div><span>{t("archive.dailyP90")}</span><strong>{stats.dailyP90}</strong></div>
           </>
         )}
       </div>
 
       <div className="archive-method">
-        <h3>Method</h3>
+        <h3>{t("final.method")}</h3>
         <p>
-          {vm.archive.meta.source}. Window: {vm.archive.meta.window}. {vm.archive.meta.intakeRows.toLocaleString()} intake
-          rows; {vm.archive.meta.matched.toLocaleString()} matched to an outcome (
-          {Math.round(vm.archive.meta.matchRate * 100)}%). The game uses an empirical survival
-          model with four fallback levels. It is not a forecast for any real shelter.
+          {t("archive.methodText", {
+            source: vm.archive.meta.source,
+            window: vm.archive.meta.window,
+            rows: number(vm.archive.meta.intakeRows),
+            matched: number(vm.archive.meta.matched),
+            pct: Math.round(vm.archive.meta.matchRate * 100),
+          })}
         </p>
         <p>
           <a href={vm.archive.meta.sourceUrl} target="_blank" rel="noreferrer">
-            Open the source data
+            {t("final.openSource")}
           </a>
         </p>
         <p className="fine">{vm.archive.meta.note}</p>
       </div>
 
       <button type="button" className="primary-btn wide" onClick={onClose}>
-        Back to the week
+        {t("archive.back")}
       </button>
     </Modal>
   );
@@ -420,10 +437,13 @@ function collectAnimals(vm: GameViewModel): AnimalVM[] {
   return [...map.values()];
 }
 
-function matchLabel(preview: MatchPreview): string {
-  if (preview.label === "strong") return "Strong match";
-  if (preview.label === "possible") return "Possible";
-  return "Long shot";
+function matchLabel(
+  preview: MatchPreview,
+  t: (key: MessageKey, params?: Record<string, string | number>) => string
+): string {
+  if (preview.label === "strong") return t("match.strong");
+  if (preview.label === "possible") return t("match.possible");
+  return t("match.long");
 }
 
 export function MatchModal({
@@ -439,6 +459,7 @@ export function MatchModal({
   api: GameApi;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const [snapshot, setSnapshot] = useState<AdopterVM | null>(null);
   const adopter = vm.adopters.find((a) => a.id === adopterId) ?? snapshot;
   const [result, setResult] = useState<{ success: boolean; text: string; animal: AnimalVM } | null>(
@@ -482,37 +503,47 @@ export function MatchModal({
           <div className="match-head">
             <span className="adopter-initials large">{initials(adopter.name)}</span>
             <div>
-              <p className="eyebrow">At the desk</p>
+              <p className="eyebrow">{t("panel.desk.title")}</p>
               <h2 id="match-title">{adopter.name}</h2>
               <p className="adopter-quote">“{adopter.quote}”</p>
             </div>
           </div>
           <div className="adopter-prefs">
-            <Tag tone="neutral">{SPECIES_LABEL[adopter.species]}</Tag>
-            <Tag tone="neutral">{adopter.age === "any" ? "Any age" : AGE_LABEL[adopter.age]}</Tag>
-            {adopter.breed !== "any" && <Tag tone="neutral">{BREED_LABEL[adopter.breed]}</Tag>}
-            {adopter.color === "black" && <Tag tone="neutral">Black coat</Tag>}
+            <Tag tone="neutral">{t(`species.${adopter.species}` as MessageKey)}</Tag>
+            <Tag tone="neutral">
+              {adopter.age === "any"
+                ? t("adopter.anyAge")
+                : t(`age.${adopter.age}` as MessageKey)}
+            </Tag>
+            {adopter.breed !== "any" && (
+              <Tag tone="neutral">{t(`breed.${adopter.breed}` as MessageKey)}</Tag>
+            )}
+            {adopter.color === "black" && <Tag tone="neutral">{t("adopter.blackCoat")}</Tag>}
           </div>
 
           {result ? (
             <div className={`match-result ${result.success ? "is-good" : "is-bad"}`}>
               <AnimalAvatar animal={result.animal} size={46} />
               <div className="match-result-copy">
-                <h3>{result.success ? "It worked." : "It wasn't the match."}</h3>
+                <h3>
+                  {result.success ? t("match.result.success") : t("match.result.fail")}
+                </h3>
                 <p>{result.text}</p>
               </div>
               <button type="button" className="primary-btn match-continue" onClick={onClose}>
-                Continue
+                {t("match.continue")}
               </button>
             </div>
           ) : (
             <>
-              <p className="match-note">
-                One visit. If the introduction doesn't work, they leave and the animal stays.
-              </p>
+              <p className="match-note">{t("match.note")}</p>
               <div className="match-list">
                 {options.length === 0 && (
-                  <p className="empty-note">No {SPECIES_LABEL[adopter.species].toLowerCase()} is available right now.</p>
+                  <p className="empty-note">
+                    {t("match.none", {
+                      species: t(`species.${adopter.species}` as MessageKey).toLowerCase(),
+                    })}
+                  </p>
                 )}
                 {options.map(({ animal, preview }) => (
                   <article key={animal.id} className="match-row">
@@ -520,14 +551,15 @@ export function MatchModal({
                     <div className="match-main">
                       <strong>{animal.name}</strong>
                       <span>
-                        {AGE_LABEL[animal.age]} · {animal.breedLabel} · {animal.daysInShelter}d
+                        {t(`age.${animal.age}` as MessageKey)} · {animal.breedLabel} ·{" "}
+                        {animal.daysInShelter}d
                       </span>
                       <div className="match-meter">
                         <Meter
                           value={preview.score * 100}
                           tone={preview.label === "strong" ? "good" : preview.label === "possible" ? "info" : "bad"}
                         />
-                        <em>{matchLabel(preview)}</em>
+                        <em>{matchLabel(preview, t)}</em>
                       </div>
                       <ul>
                         {preview.reasons.slice(0, 3).map((r) => (
@@ -536,7 +568,7 @@ export function MatchModal({
                       </ul>
                     </div>
                     <button type="button" className="ghost-btn small" onClick={() => introduce(animal)}>
-                      Introduce
+                      {t("match.introduce")}
                     </button>
                   </article>
                 ))}
@@ -562,15 +594,14 @@ export function FosterModal({
   onChoose: (slotId: string) => void;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <Modal open={open && !!animal} onClose={onClose} className="modal-foster" labelledBy="foster-title">
       {animal && (
         <>
-          <p className="eyebrow">Foster placement</p>
-          <h2 id="foster-title">Where does {animal.name} go?</h2>
-          <p className="match-note">
-            Fostering frees a kennel and lowers stress. It costs one staff action.
-          </p>
+          <p className="eyebrow">{t("foster.title")}</p>
+          <h2 id="foster-title">{t("foster.prompt", { name: animal.name })}</h2>
+          <p className="match-note">{t("foster.note")}</p>
           <div className="foster-options">
             {vm.fosters.map((f) => (
               <button
@@ -583,20 +614,20 @@ export function FosterModal({
                 <FosterChip foster={f} />
                 <span className="foster-reason">
                   {f.animal
-                    ? `Already with ${f.animal.name}`
+                    ? t("foster.alreadyWith", { name: f.animal.name })
                     : f.compatible
-                      ? "Open and compatible"
+                      ? t("foster.open")
                       : f.kind === "bottle"
-                        ? "Bottle-feeders only"
+                        ? t("foster.bottleOnly")
                         : f.kind === "dog"
-                          ? "Dogs only"
-                          : "Cats and seniors"}
+                          ? t("foster.dogsOnly")
+                          : t("foster.catsSeniors")}
                 </span>
               </button>
             ))}
           </div>
           <button type="button" className="ghost-btn wide" onClick={onClose}>
-            Cancel
+            {t("foster.cancel")}
           </button>
         </>
       )}
@@ -621,14 +652,15 @@ export function ConfirmModal({
   onConfirm: () => void;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <Modal open={open} onClose={onClose} className="modal-confirm" labelledBy="confirm-title">
-      <p className="eyebrow">Are you sure</p>
+      <p className="eyebrow">{t("confirm.eyebrow")}</p>
       <h2 id="confirm-title">{title}</h2>
       <p className="match-note">{body}</p>
       <div className="confirm-actions">
         <button type="button" className="ghost-btn" onClick={onClose}>
-          Cancel
+          {t("confirm.cancel")}
         </button>
         <button
           type="button"
@@ -656,26 +688,23 @@ export function TruthModal({
   onClose: () => void;
   onArchive: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <Modal open={open && !!animal} onClose={onClose} className="modal-truth" labelledBy="truth-title">
       {animal && (
         <>
-          <p className="eyebrow">Case {animal.caseNo}</p>
-          <h2 id="truth-title">This animal is a composite.</h2>
+          <p className="eyebrow">{t("truth.eyebrow", { caseNo: animal.caseNo })}</p>
+          <h2 id="truth-title">{t("truth.title")}</h2>
           <div className="truth-body">
             <AnimalAvatar animal={animal} size={54} />
-            <p>
-              {animal.name} is a fictional animal assembled from <strong>{animal.similar}</strong>{" "}
-              real {animal.similar === 1 ? "record" : "records"} with the same profile. The odds behind the week are real: intake and
-              outcome records from a large no-kill shelter, 2024. The archive has the aggregates.
-            </p>
+            <p>{t("truth.body", { name: animal.name, n: animal.similar })}</p>
           </div>
           <div className="confirm-actions">
             <button type="button" className="ghost-btn" onClick={onClose}>
-              Back to the record
+              {t("truth.back")}
             </button>
             <button type="button" className="primary-btn" onClick={onArchive}>
-              Open the archive
+              {t("truth.archive")}
             </button>
           </div>
         </>
@@ -692,43 +721,13 @@ export function AdopterChip({ adopter }: { adopter: AdopterVM }) {
   );
 }
 
-const ACTION_GLOSSARY = [
-  {
-    title: "Adoption floor",
-    meta: "free · 0 AP",
-    body:
-      "Moves the animal from its kennel to the front room. Adopters and walk-in visitors are more likely to notice it. The kennel stays occupied, so this buys attention, not space.",
-  },
-  {
-    title: "Foster",
-    meta: "1 AP · free",
-    body:
-      "Sends the animal to a volunteer home. This frees a kennel, lowers stress and reduces crowding. The home must fit: a bottle-feeder for neonates, a dog home for dogs, a quiet room for cats and seniors.",
-  },
-  {
-    title: "Clinic",
-    meta: "1 AP · $120",
-    body:
-      "A medical check and a quiet run. The animal is off the front room for two days, then returns with a better chance of being chosen. Useful for the injured, the sick, and the overlooked.",
-  },
-  {
-    title: "Partner transfer",
-    meta: "1 AP · $75",
-    body:
-      "A partner rescue takes the animal today. It frees a kennel immediately and counts as a live outcome. It is the cleanest answer to a full corridor when adoption is not moving.",
-  },
-  {
-    title: "New bio",
-    meta: "1 AP · $40",
-    body:
-      "Better photos and a warmer write-up. Raises the animal's match chance for three days and lowers stress a little. The effect is temporary: the words have to be fresh.",
-  },
-  {
-    title: "Euthanise",
-    meta: "1 AP · morale −15",
-    body:
-      "Only available when the medical or behavioural case is beyond the shelter. It costs morale and appears in the weekly report. The game does not hide it, and it is not a space-management tool.",
-  },
+const ACTION_GLOSSARY: Array<"floor" | "foster" | "medical" | "transfer" | "bio" | "euthanize"> = [
+  "floor",
+  "foster",
+  "medical",
+  "transfer",
+  "bio",
+  "euthanize",
 ];
 
 export function ActionsModal({
@@ -738,25 +737,23 @@ export function ActionsModal({
   open: boolean;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <Modal open={open} onClose={onClose} className="modal-actions" labelledBy="actions-title">
-      <p className="eyebrow">Reference</p>
-      <h2 id="actions-title">What the actions do</h2>
-      <p className="match-note">
-        The short version lives under each button. This is the longer version, without the
-        numbers that belong in the archive.
-      </p>
+      <p className="eyebrow">{t("actions.eyebrow")}</p>
+      <h2 id="actions-title">{t("actions.title")}</h2>
+      <p className="match-note">{t("actions.note")}</p>
       <div className="action-glossary">
         {ACTION_GLOSSARY.map((entry) => (
-          <article key={entry.title}>
-            <h3>{entry.title}</h3>
-            <span className="meta">{entry.meta}</span>
-            <p>{entry.body}</p>
+          <article key={entry}>
+            <h3>{t(`glossary.${entry}.title` as MessageKey)}</h3>
+            <span className="meta">{t(`glossary.${entry}.meta` as MessageKey)}</span>
+            <p>{t(`glossary.${entry}.body` as MessageKey)}</p>
           </article>
         ))}
       </div>
       <button type="button" className="primary-btn wide" onClick={onClose}>
-        Back to the record
+        {t("actions.back")}
       </button>
     </Modal>
   );

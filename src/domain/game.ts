@@ -2,7 +2,9 @@ import type {
   ActionId,
   AdopterVM,
   AgeGroup,
+  LocalizedValue,
   MatchPreview,
+  MessageRef,
   Outcome,
   PlayerIntent,
   Species,
@@ -92,11 +94,16 @@ export function densityOf(state: GameState): number {
   return capacityOf(state) ? occupiedOf(state) / capacityOf(state) : 0;
 }
 
-function log(state: GameState, text: string, tone: LogEntry["tone"] = "neutral") {
+function log(
+  state: GameState,
+  key: string,
+  params: Record<string, string | number> = {},
+  tone: LogEntry["tone"] = "neutral"
+) {
   state.log.push({
     id: `${state.day}-${state.log.length}`,
     day: state.day,
-    text,
+    message: { key, params },
     tone,
   });
   if (state.log.length > 60) state.log.splice(0, state.log.length - 60);
@@ -159,11 +166,11 @@ function isCrisis(animal: Animal): boolean {
 }
 
 function actionBlocked(state: GameState, animal: Animal | undefined, ap: number, cost: number): string | undefined {
-  if (!animal) return "Select an animal";
-  if (!ACTIVE.has(animal.status)) return "Already out of the shelter";
-  if (state.phase !== "day") return "The day is over";
-  if (ap > 0 && state.actionsLeft <= 0) return "No staff actions left";
-  if (cost > state.budget) return "Not enough budget";
+  if (!animal) return "reason.select";
+  if (!ACTIVE.has(animal.status)) return "reason.out";
+  if (state.phase !== "day") return "reason.dayOver";
+  if (ap > 0 && state.actionsLeft <= 0) return "reason.noActions";
+  if (cost > state.budget) return "reason.budget";
   return undefined;
 }
 
@@ -199,7 +206,7 @@ export function createGame(
     events: [],
     scenario,
   };
-  log(state, `${scenario.dayNames[0]}. The north wing opens.`, "info");
+  log(state, "log.dayOpen", { dayIndex: 0 }, "info");
   addIntakes(state, cal, rng);
   addAdopters(state, rng);
   state.rngCounter = rng.counter;
@@ -221,10 +228,10 @@ function addIntakes(state: GameState, cal: CalibrationData, rng: Rng) {
     state.today.intakes += 1;
     emit(state, { type: "intake", animalId: animal.id });
     if (animal.status === "overflow") {
-      log(state, `${animal.name} is in the corridor. No kennel free.`, "bad");
+      log(state, "log.corridorNoKennel", { animal: animal.name }, "bad");
       const overflowCount = state.animals.filter((a) => a.status === "overflow").length;
       if (overflowCount === state.scenario.corridorCapacity + 1) {
-        log(state, "The corridor is over capacity.", "bad");
+        log(state, "log.corridorOver", {}, "bad");
       }
     }
   }
@@ -248,70 +255,70 @@ export function matchPreview(
   if (adopter.species !== animal.species) return null;
   if (!ACTIVE.has(animal.status)) return null;
   if (animal.status === "medical") {
-    return { score: 0.05, label: "long", reasons: ["In the clinic; not available today"] };
+    return { score: 0.05, label: "long", reasons: ["match.reason.clinic"] };
   }
   const reasons: string[] = [];
   let score = 0.28;
-  reasons.push("Same species");
+  reasons.push("match.reason.species");
 
   if (adopter.age === "any") {
     score += 0.06;
   } else if (adopter.age === animal.age) {
     score += 0.24;
-    reasons.push("The age they asked for");
+    reasons.push("match.reason.age");
   } else {
     const diff = Math.abs(AGE_ORDER.indexOf(adopter.age) - AGE_ORDER.indexOf(animal.age));
     if (diff === 1) {
       score += 0.06;
-      reasons.push("Close to the age they asked for");
+      reasons.push("match.reason.ageClose");
     } else {
-      reasons.push("Not the age they asked for");
+      reasons.push("match.reason.ageNo");
     }
   }
 
   if (adopter.breed !== "any") {
     if (adopter.breed === animal.breed) {
       score += 0.12;
-      reasons.push("The kind of dog they wanted");
+      reasons.push("match.reason.breed");
     } else {
-      reasons.push("Not the breed they asked for");
+      reasons.push("match.reason.breedNo");
     }
   }
   if (adopter.color !== "any") {
     if (adopter.color === animal.color) {
       score += 0.1;
-      reasons.push("Exactly the colour they asked for");
+      reasons.push("match.reason.colour");
     } else {
-      reasons.push("Not the colour they asked for");
+      reasons.push("match.reason.colourNo");
     }
   }
 
   if (animal.status === "floor") {
     score += 0.1;
-    reasons.push("Already on the adoption floor");
+    reasons.push("match.reason.floor");
   }
   if (animal.status === "foster") {
     score += 0.06;
-    reasons.push("In a foster home, but adoptable");
+    reasons.push("match.reason.foster");
   }
   if (animal.bioDays > 0) {
     score += 0.12;
-    reasons.push("Fresh photos and bio");
+    reasons.push("match.reason.bio");
   }
 
   score -= (animal.stress / 100) * 0.14;
-  if (animal.stress > 70) reasons.push("Visibly stressed");
+  if (animal.stress > 70) reasons.push("match.reason.stress");
   if (animal.condition === "injured" || animal.condition === "sick") {
     score -= 0.06;
-    reasons.push("Needs a medical follow-up");
+    reasons.push("match.reason.medical");
   }
   if (animal.age === "senior") {
     score -= 0.05;
-    reasons.push("Older animal");
+    reasons.push("match.reason.senior");
   }
   if (animal.condition === "behavior") {
     score -= 0.08;
-    reasons.push("Needs a behaviour plan");
+    reasons.push("match.reason.behaviour");
   }
   if (animal.breed === "pit" && adopter.breed === "any") {
     score -= 0.04;
@@ -358,7 +365,7 @@ export function reduce(state: GameState, intent: PlayerIntent, ctx: Context): Ga
       if (canAct(next, animal) && animal.status === "kennel") {
         animal.status = "floor";
         animal.stress = Math.max(0, animal.stress - 4);
-        log(next, `${animal.name} is on the adoption floor.`, "good");
+        log(next, "log.floor", { animal: animal.name }, "good");
         emit(next, { type: "action", animalId: animal.id });
       }
       break;
@@ -375,7 +382,7 @@ export function reduce(state: GameState, intent: PlayerIntent, ctx: Context): Ga
       animal.slotId = slot.id;
       animal.status = "foster";
       animal.stress = Math.max(0, animal.stress - 25);
-      log(next, `${animal.name} went to a foster home (${slot.label}).`, "good");
+      log(next, "log.foster", { animal: animal.name, slotKind: slot.kind }, "good");
       emit(next, { type: "action", animalId: animal.id });
       break;
     }
@@ -389,7 +396,7 @@ export function reduce(state: GameState, intent: PlayerIntent, ctx: Context): Ga
       animal.medicalDays = 2;
       animal.stress = Math.max(0, animal.stress - 12);
       animal.adoptionBoost *= 1.2;
-      log(next, `${animal.name} is in the clinic. A check and a quiet run.`, "info");
+      log(next, "log.clinic", { animal: animal.name }, "info");
       emit(next, { type: "action", animalId: animal.id });
       break;
     }
@@ -399,7 +406,7 @@ export function reduce(state: GameState, intent: PlayerIntent, ctx: Context): Ga
       spend(next, 75);
       useAction(next);
       applyOutcome(next, animal, "transferred");
-      log(next, `${animal.name} transferred to a partner rescue.`, "good");
+      log(next, "log.transfer", { animal: animal.name }, "good");
       break;
     }
     case "refreshBio": {
@@ -409,7 +416,7 @@ export function reduce(state: GameState, intent: PlayerIntent, ctx: Context): Ga
       useAction(next);
       animal.bioDays = 3;
       animal.stress = Math.max(0, animal.stress - 3);
-      log(next, `New photos and a better bio for ${animal.name}.`, "good");
+      log(next, "log.bio", { animal: animal.name }, "good");
       emit(next, { type: "action", animalId: animal.id });
       break;
     }
@@ -420,7 +427,7 @@ export function reduce(state: GameState, intent: PlayerIntent, ctx: Context): Ga
       useAction(next);
       applyOutcome(next, animal, "euthanized");
       next.morale = Math.max(0, next.morale - 15);
-      log(next, `${animal.name} was euthanised. The staff take a long pause.`, "bad");
+      log(next, "log.euthanised", { animal: animal.name }, "bad");
       break;
     }
     case "serveAdopter": {
@@ -434,10 +441,10 @@ export function reduce(state: GameState, intent: PlayerIntent, ctx: Context): Ga
       if (rng.chance(preview.score)) {
         applyOutcome(next, target, "adopted");
         next.morale = Math.min(100, next.morale + 3);
-        log(next, `${target.name} went home with ${adopter.name}.`, "good");
+        log(next, "log.adopted", { animal: target.name, adopter: adopter.name }, "good");
       } else {
         next.morale = Math.max(0, next.morale - 1);
-        log(next, `${adopter.name} met ${target.name}, but it wasn't the match.`, "neutral");
+        log(next, "log.matchFailed", { adopter: adopter.name, animal: target.name }, "neutral");
         emit(next, { type: "matchFailed", animalId: target.id });
       }
       break;
@@ -493,7 +500,7 @@ function endDay(state: GameState, ctx: Context): GameState {
     if (animal.stress >= 85) {
       next.stats.welfareIncidents += 1;
       animal.adoptionBoost *= 0.92;
-      log(next, `${animal.name} is deteriorating in the kennel.`, "bad");
+      log(next, "log.deteriorating", { animal: animal.name }, "bad");
     }
 
     if (animal.status !== "medical") {
@@ -503,7 +510,7 @@ function endDay(state: GameState, ctx: Context): GameState {
       if (rng.chance(walkIn * animal.adoptionBoost * bioLift)) {
         applyOutcome(next, animal, "adopted");
         next.morale = Math.min(100, next.morale + 2);
-        log(next, `A walk-in adoption: ${animal.name} went home.`, "good");
+        log(next, "log.walkIn", { animal: animal.name }, "good");
       }
     }
 
@@ -511,12 +518,12 @@ function endDay(state: GameState, ctx: Context): GameState {
       if (animal.intake === "stray" || animal.intake === "assist") {
         if (rng.chance(hazard(profile, "rto", animal.daysInShelter) * 0.9)) {
           applyOutcome(next, animal, "rto");
-          log(next, `${animal.name}'s owner came forward.`, "good");
+          log(next, "log.rto", { animal: animal.name }, "good");
         }
       }
       if (ACTIVE.has(animal.status) && rng.chance(hazard(profile, "transfer", animal.daysInShelter) * 0.55)) {
         applyOutcome(next, animal, "transferred");
-        log(next, `${animal.name} moved to a partner rescue.`, "good");
+        log(next, "log.overnightTransfer", { animal: animal.name }, "good");
       }
       if (
         ACTIVE.has(animal.status) &&
@@ -525,11 +532,11 @@ function endDay(state: GameState, ctx: Context): GameState {
       ) {
         applyOutcome(next, animal, "euthanized");
         next.morale = Math.max(0, next.morale - 6);
-        log(next, `${animal.name}'s health declined. The vet made the call.`, "bad");
+        log(next, "log.healthDeclined", { animal: animal.name }, "bad");
       }
       if (ACTIVE.has(animal.status) && rng.chance(hazard(profile, "died", animal.daysInShelter) * 0.25)) {
         applyOutcome(next, animal, "died");
-        log(next, `${animal.name} died overnight.`, "bad");
+        log(next, "log.died", { animal: animal.name }, "bad");
       }
     }
 
@@ -551,12 +558,12 @@ function endDay(state: GameState, ctx: Context): GameState {
     next.today.spend += 100;
     next.morale = Math.max(0, next.morale - 8);
     next.densityStreak = 0;
-    log(next, "A respiratory outbreak. Two kennels closed for cleaning.", "bad");
+    log(next, "log.outbreak", {}, "bad");
     emit(next, { type: "outbreak" });
   }
 
   if (next.adopters.length) {
-    log(next, `${next.adopters.length} adopter${next.adopters.length === 1 ? "" : "s"} left without choosing.`, "neutral");
+    log(next, next.adopters.length === 1 ? "log.adoptersLeft.one" : "log.adoptersLeft.other", { count: next.adopters.length }, "neutral");
     next.adopters = [];
   }
 
@@ -603,7 +610,7 @@ function nextDay(state: GameState, ctx: Context): GameState {
   next.actionsLeft = next.morale < 30 ? 1 : next.actionsMax;
   next.selectedId = null;
   const rng = makeRng(next.seed, next.rngCounter);
-  log(next, `${next.scenario.dayNames[(next.day - 1) % next.scenario.dayNames.length]}. Doors open.`, "info");
+  log(next, "log.doorsOpen", { dayIndex: (next.day - 1) % next.scenario.dayNames.length }, "info");
   addIntakes(next, ctx.calibration, rng);
   addAdopters(next, rng);
   next.rngCounter = rng.counter;
@@ -621,49 +628,55 @@ function median(values: number[]): number {
   return sorted[Math.floor(sorted.length / 2)];
 }
 
-function dayHeadline(state: GameState): string {
+function message(key: string, params?: Record<string, string | number>): MessageRef {
+  return { key, params };
+}
+
+function dayHeadline(state: GameState): MessageRef {
   const out = state.today.adopted + state.today.transferred + state.today.rto;
-  if (state.today.euthanized > 0) return "A hard night on the north wing.";
-  if (state.animals.some((a) => a.status === "overflow")) return "The corridor is full.";
-  if (out >= 3) return "A good day for the front room.";
-  if (out === 2) return "Two animals out. Two kennels free.";
+  if (state.today.euthanized > 0) return message("report.headline.hardNight");
+  if (state.animals.some((a) => a.status === "overflow")) return message("report.headline.corridorFull");
+  if (out >= 3) return message("report.headline.goodDay");
+  if (out === 2) return message("report.headline.twoOut");
   if (out === 1) {
-    return state.today.adopted === 1 ? "One animal home. One kennel free." : "One animal out. One kennel free.";
+    return message(
+      state.today.adopted === 1 ? "report.headline.oneAdopted" : "report.headline.oneOut"
+    );
   }
-  return "Nobody left with a new name today.";
+  return message("report.headline.none");
 }
 
 function buildDayReport(state: GameState, ctx: Context): DayReport {
   const out = state.today.adopted + state.today.transferred + state.today.rto;
-  const notes: string[] = [];
+  const notes: MessageRef[] = [];
   const todays = state.log.filter((l) => l.day === state.day);
-  for (const entry of todays.filter((l) => l.tone === "good").slice(-2)) notes.push(entry.text);
-  for (const entry of todays.filter((l) => l.tone === "bad").slice(-2)) notes.push(entry.text);
+  for (const entry of todays.filter((l) => l.tone === "good").slice(-2)) notes.push(entry.message);
+  for (const entry of todays.filter((l) => l.tone === "bad").slice(-2)) notes.push(entry.message);
   const occupancy = Math.round(densityOf(state) * 100);
   const realNotes: Record<number, string> = {
-    1: "In the 2024 records, a shelter like this took in a median of 30 animals a day. You are running one wing.",
-    3: "Pit-type dogs waited a median of 13.9 days in 2024. Other dogs: 8.8 days.",
-    5: "In the real data, owner surrenders were adopted at 76.5%; strays at 60.8%.",
+    1: "report.realNote.1",
+    3: "report.realNote.3",
+    5: "report.realNote.5",
   };
   return {
     day: state.day,
     headline: dayHeadline(state),
     lines: [
-      { label: "In today", value: String(state.today.intakes) },
-      { label: "Moved out", value: String(out), tone: out > 0 ? "good" : "neutral" },
+      { label: "report.day.inToday", value: String(state.today.intakes) },
+      { label: "report.day.movedOut", value: String(out), tone: out > 0 ? "good" : "neutral" },
       // Only surface reclaims on nights they happen; a permanent "0" line
       // reads like another score to manage.
       ...(state.today.rto > 0
-        ? [{ label: "To owner", value: String(state.today.rto), tone: "good" as const }]
+        ? [{ label: "report.day.toOwner", value: String(state.today.rto), tone: "good" as const }]
         : []),
-      { label: "Euthanised", value: String(state.today.euthanized), tone: state.today.euthanized ? "bad" : "neutral" },
-      { label: "Kennels", value: `${occupiedOf(state)}/${capacityOf(state)}`, tone: occupancy >= 90 ? "bad" : "neutral" },
-      { label: "Budget", value: `$${Math.round(state.budget)}` },
-      { label: "Morale", value: `${Math.round(state.morale)}`, tone: state.morale < 30 ? "bad" : "neutral" },
+      { label: "report.day.euthanised", value: String(state.today.euthanized), tone: state.today.euthanized ? "bad" : "neutral" },
+      { label: "report.day.kennels", value: `${occupiedOf(state)}/${capacityOf(state)}`, tone: occupancy >= 90 ? "bad" : "neutral" },
+      { label: "report.day.budget", value: `$${Math.round(state.budget)}` },
+      { label: "report.day.morale", value: `${Math.round(state.morale)}`, tone: state.morale < 30 ? "bad" : "neutral" },
     ],
     notes: notes.slice(0, 3),
-    realNote: realNotes[state.day],
-    nextLabel: state.day >= state.maxDays ? "Read the week" : "Next day",
+    realNote: realNotes[state.day] ? message(realNotes[state.day]) : undefined,
+    nextLabel: state.day >= state.maxDays ? "night.readWeek" : "night.nextDay",
   };
 }
 
@@ -680,64 +693,75 @@ function buildFinalReport(state: GameState, ctx: Context): FinalReport {
   const ourLos = leftLos.length ? median(leftLos) : null;
   const ourAdoption = s.intakes ? (s.adopted / s.intakes) * 100 : 0;
   const cal = ctx.calibration.stats;
-  const losText = (value: number | null) =>
+  const losText = (value: number | null): LocalizedValue =>
     value == null
       ? "—"
       : value === 0
-        ? "0 days (same day)"
-        : `${value} ${value === 1 ? "day" : "days"}`;
+        ? message("report.final.sameDay")
+        : message(
+            value === 1 ? "report.final.dayCount.one" : "report.final.dayCount.other",
+            { n: value }
+          );
   return {
-    headline: "The week Bellwether had.",
-    deck: `${moved} of ${s.intakes} animals moved out of the north wing. The arithmetic behind them is not fiction.`,
+    headline: message("report.final.headline"),
+    deck: message("report.final.deck", { moved, intakes: s.intakes }),
     lines: [
-      { label: "Intakes", value: String(s.intakes) },
-      { label: "Adopted", value: String(s.adopted) },
-      { label: "Transferred", value: String(s.transferred) },
-      { label: "Returned to owner", value: String(s.rto) },
-      { label: "Euthanised", value: String(s.euthanized) },
-      { label: "Welfare incidents", value: String(s.welfareIncidents) },
-      { label: "Median stay (left care)", value: losText(ourLos) },
-      { label: "Budget left", value: `$${Math.round(state.budget)}` },
+      { label: "report.final.intakes", value: String(s.intakes) },
+      { label: "report.final.adopted", value: String(s.adopted) },
+      { label: "report.final.transferred", value: String(s.transferred) },
+      { label: "report.final.returned", value: String(s.rto) },
+      { label: "report.final.euthanised", value: String(s.euthanized) },
+      { label: "report.final.welfare", value: String(s.welfareIncidents) },
+      { label: "report.final.medianStay", value: losText(ourLos) },
+      { label: "report.final.budget", value: `$${Math.round(state.budget)}` },
     ],
     comparisons: [
       {
-        label: "Adoption rate",
+        label: "report.final.adoptionRate",
         you: `${Math.round(ourAdoption)}%`,
         real: `${Math.round(cal.global.adoption * 100)}%`,
       },
       {
-        label: "Median stay (left in 7 days)",
+        label: "report.final.medianCompare",
         you: losText(ourLos),
-        real: `${cal.los7Median} days`,
+        real: message("report.final.dayCount.other", { n: cal.los7Median }),
       },
       {
-        label: "Euthanasia",
+        label: "report.final.euthanasia",
         you: pct(s.euthanized, s.intakes),
         real: `${Math.round(cal.global.euthanasia * 100)}%`,
       },
     ],
-    caveat:
-      `A week starts with an empty wing. Same-day means the middle animal left on intake day. The real median here is for animals that left within seven days; the full 2024 median is ${cal.dogLos} days.`,
+    caveat: message("report.final.caveat", { days: cal.dogLos }),
     sources: [
-      { label: "Source", value: "Austin Animal Center, via data.austintexas.gov" },
-      { label: "Window", value: ctx.calibration.meta.window },
-      { label: "Records", value: `${ctx.calibration.meta.intakeRows.toLocaleString()} intakes` },
-      { label: "Matched", value: `${ctx.calibration.meta.matched.toLocaleString()} (${Math.round(ctx.calibration.meta.matchRate * 100)}%)` },
-      { label: "Method", value: "Empirical survival model, not a forecast for any real shelter." },
+      { label: "report.source.source", value: "Austin Animal Center, via data.austintexas.gov" },
+      { label: "report.source.window", value: ctx.calibration.meta.window },
+      {
+        label: "report.source.records",
+        value: message("report.source.intakes", { n: ctx.calibration.meta.intakeRows }),
+      },
+      {
+        label: "report.source.matched",
+        value: message("report.source.matchedValue", {
+          n: ctx.calibration.meta.matched,
+          pct: Math.round(ctx.calibration.meta.matchRate * 100),
+        }),
+      },
+      { label: "report.source.method", value: message("report.source.methodValue") },
     ],
     archiveStats: [
-      { label: "Dog adoption", value: cal.dogAdoption },
-      { label: "Cat adoption", value: cal.catAdoption },
-      { label: "Median stay, dog", value: `${cal.dogLos} days` },
-      { label: "Median stay, cat", value: `${cal.catLos} days` },
-      { label: "Pit-type dogs", value: `${cal.pitAdoption} adopted · ${cal.pitLos} days` },
-      { label: "Black cats", value: `${cal.blackCatAdoption} adopted` },
-      { label: "Owner surrender", value: `${cal.surrenderAdoption} adopted` },
-      { label: "Stray", value: `${cal.strayAdoption} adopted` },
-      { label: "Neonatal", value: `${cal.neonatalTransfer} transferred` },
-      { label: "Daily intake", value: `median ${cal.dailyMedian}, p90 ${cal.dailyP90}` },
+      { label: "archive.dogAdoption", value: cal.dogAdoption },
+      { label: "archive.catAdoption", value: cal.catAdoption },
+      { label: "archive.dogLos", value: message("report.final.dayCount.other", { n: cal.dogLos }) },
+      { label: "archive.catLos", value: message("report.final.dayCount.other", { n: cal.catLos }) },
+      { label: "archive.pitType", value: `${cal.pitAdoption} · ${cal.pitLos}` },
+      { label: "archive.blackCat", value: cal.blackCatAdoption },
+      { label: "archive.surrender", value: cal.surrenderAdoption },
+      { label: "archive.stray", value: cal.strayAdoption },
+      { label: "archive.neonatal", value: cal.neonatalTransfer },
+      { label: "archive.dailyMedian", value: String(cal.dailyMedian) },
     ],
-    cta: state.scenario.cta,
+    cta: { label: "scenario.cta", url: state.scenario.cta.url },
   };
 }
 
@@ -753,26 +777,26 @@ export function actionAvailability(
   const base = (ap: number, cost: number) => actionBlocked(state, animal, ap, cost);
   for (const id of ["floor", "foster", "medical", "transfer", "bio", "euthanize"] as ActionId[]) {
     let reason: string | undefined;
-    if (id === "floor") reason = base(0, 0) ?? (animal?.status !== "kennel" ? "Only for a kennelled animal" : undefined);
+    if (id === "floor") reason = base(0, 0) ?? (animal?.status !== "kennel" ? "reason.kennelOnly" : undefined);
     if (id === "foster") {
       reason = base(1, 0);
-      if (!reason && animal?.status === "medical") reason = "In the clinic";
-      if (!reason && animal?.status === "foster") reason = "Already in foster";
+      if (!reason && animal?.status === "medical") reason = "reason.inClinic";
+      if (!reason && animal?.status === "foster") reason = "reason.alreadyFoster";
       if (!reason && animal) {
         const free = state.fosters.find((f) => !f.animalId && fosterCompatible(f.kind, animal));
-        if (!free) reason = "No compatible foster slot";
+        if (!free) reason = "reason.noFoster";
       }
     }
     if (id === "medical") {
       reason = base(1, 120);
-      if (!reason && animal?.status === "foster") reason = "In a foster home";
-      if (!reason && animal?.status === "medical") reason = "Already in the clinic";
+      if (!reason && animal?.status === "foster") reason = "reason.inFoster";
+      if (!reason && animal?.status === "medical") reason = "reason.alreadyClinic";
     }
     if (id === "transfer") reason = base(1, 75);
     if (id === "bio") reason = base(1, 40);
     if (id === "euthanize") {
       reason = base(1, 0);
-      if (!reason && animal && !isCrisis(animal)) reason = "Only for a medical or behavioural crisis";
+      if (!reason && animal && !isCrisis(animal)) reason = "reason.crisisOnly";
     }
     list.push({ id, disabled: !!reason, reason });
   }

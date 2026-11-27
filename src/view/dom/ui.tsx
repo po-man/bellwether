@@ -1,7 +1,9 @@
 import { useEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { AnimalVM, FosterVM, Species } from "../../contracts";
-import { AGE_LABEL, COAT_CSS, CONDITION_LABEL, SPECIES_LABEL } from "../theme";
+import { useI18n } from "../../i18n/LocaleProvider";
+import type { MessageKey } from "../../i18n";
+import { COAT_CSS } from "../theme";
 
 export function SpeciesIcon({ species, size = 22 }: { species: Species; size?: number }) {
   if (species === "dog") {
@@ -44,12 +46,15 @@ export function Tag({
   return <span className={`tag tag-${tone}`}>{children}</span>;
 }
 
-export function statusTag(animal: AnimalVM) {
-  if (animal.isNew) return <Tag tone="info">NEW</Tag>;
-  if (animal.status === "overflow") return <Tag tone="bad">CORRIDOR</Tag>;
-  if (animal.status === "medical") return <Tag tone="info">CLINIC</Tag>;
-  if (animal.status === "floor") return <Tag tone="good">FLOOR</Tag>;
-  if (animal.status === "foster") return <Tag tone="good">FOSTER</Tag>;
+export function statusTag(
+  animal: AnimalVM,
+  t: (key: MessageKey, params?: Record<string, string | number>) => string
+) {
+  if (animal.isNew) return <Tag tone="info">{t("status.new")}</Tag>;
+  if (animal.status === "overflow") return <Tag tone="bad">{t("status.corridor")}</Tag>;
+  if (animal.status === "medical") return <Tag tone="info">{t("status.clinic")}</Tag>;
+  if (animal.status === "floor") return <Tag tone="good">{t("status.floor")}</Tag>;
+  if (animal.status === "foster") return <Tag tone="good">{t("status.foster")}</Tag>;
   return null;
 }
 
@@ -87,6 +92,7 @@ export function AnimalChip({
   onClick?: () => void;
   compact?: boolean;
 }) {
+  const { t } = useI18n();
   return (
     <button
       type="button"
@@ -97,12 +103,12 @@ export function AnimalChip({
       <span className="chip-main">
         <span className="chip-name">{animal.name}</span>
         <span className="chip-sub">
-          {AGE_LABEL[animal.age]} · {animal.breedLabel}
+          {t(`age.${animal.age}` as MessageKey)} · {animal.breedLabel}
         </span>
       </span>
       <span className="chip-side">
-        {animal.breed === "pit" && <Tag tone="info">PIT</Tag>}
-        {statusTag(animal)}
+        {animal.breed === "pit" && <Tag tone="info">{t("status.pit")}</Tag>}
+        {statusTag(animal, t)}
         {animal.stress >= 78 && <Tag tone="bad">!</Tag>}
       </span>
     </button>
@@ -110,15 +116,16 @@ export function AnimalChip({
 }
 
 export function FosterChip({ foster }: { foster: FosterVM }) {
+  const { t } = useI18n();
   return (
     <span className={`foster-chip${foster.animal ? " is-full" : ""}`}>
       <span className="foster-kind">{foster.label}</span>
       {foster.animal ? (
         <span className="foster-name">{foster.animal.name}</span>
       ) : (
-        <span className="foster-empty">open</span>
+        <span className="foster-empty">{t("status.open")}</span>
       )}
-      {foster.compatible && <Tag tone="good">compatible</Tag>}
+      {foster.compatible && <Tag tone="good">{t("status.compatible")}</Tag>}
     </span>
   );
 }
@@ -191,10 +198,40 @@ export function Modal({
 }
 
 export function ConditionTag({ animal }: { animal: AnimalVM }) {
+  const { t } = useI18n();
   if (animal.condition === "normal") return null;
-  return <Tag tone={animal.condition === "injured" || animal.condition === "sick" ? "bad" : "neutral"}>{CONDITION_LABEL[animal.condition]}</Tag>;
+  return (
+    <Tag tone={animal.condition === "injured" || animal.condition === "sick" ? "bad" : "neutral"}>
+      {t(`condition.${animal.condition}` as MessageKey)}
+    </Tag>
+  );
 }
 
 export function SpeciesTag({ animal }: { animal: AnimalVM }) {
-  return <Tag tone="neutral">{SPECIES_LABEL[animal.species]}</Tag>;
+  const { t } = useI18n();
+  return <Tag tone="neutral">{t(`species.${animal.species}` as MessageKey)}</Tag>;
+}
+
+export function LanguageSwitch() {
+  const { locale, setLocale, t } = useI18n();
+  return (
+    <span className="lang-switch" role="group" aria-label={t("hud.language")}>
+      <button
+        type="button"
+        className={locale === "en" ? "is-active" : ""}
+        aria-pressed={locale === "en"}
+        onClick={() => setLocale("en")}
+      >
+        EN
+      </button>
+      <button
+        type="button"
+        className={locale === "zh-HK" ? "is-active" : ""}
+        aria-pressed={locale === "zh-HK"}
+        onClick={() => setLocale("zh-HK")}
+      >
+        繁
+      </button>
+    </span>
+  );
 }

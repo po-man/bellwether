@@ -63,28 +63,6 @@ function speciesLabels(species: Species): { fallbackBreed: string; fallbackAge: 
   return { fallbackBreed: "Small bird", fallbackAge: "adult" };
 }
 
-function storyFor(sample: IntakeSample, name: string): string {
-  const found = sample.foundAt || "an unknown street";
-  const intake = sample.intake as IntakeType;
-  const base: Record<IntakeType, string> = {
-    stray: `Found near ${found}. No collar, no chip.`,
-    surrender: `Surrendered at the front desk. The family is moving.`,
-    assist: `A neighbour called it in from ${found}.`,
-    abandoned: `Left in a carrier outside the north door.`,
-    wildlife: `Brought in by a passer-by from ${found}.`,
-    other: `Transferred in from a partner. Paperwork is thin.`,
-  };
-  const condition = sample.condition as Condition;
-  const extra: Partial<Record<Condition, string>> = {
-    injured: " Favouring one leg.",
-    sick: " Coughing; needs a check.",
-    neonatal: " Bottle-fed every four hours.",
-    aged: " Older, stiff in the mornings.",
-    behavior: " Overwhelmed in the kennel.",
-  };
-  const text = `${base[intake]}${extra[condition] ?? ""}`;
-  return text.replace(/\bIt\b/g, name);
-}
 
 export function makeAnimal(
   sample: IntakeSample,
@@ -129,26 +107,21 @@ export function makeAnimal(
     bioDays: 0,
     medicalDays: 0,
     adoptionBoost: 1,
-    story: storyFor(sample, name),
     isNew: true,
   };
 }
 
 const ADOPTER_QUOTES: Record<string, string[]> = {
-  "dog:any": [
-    "Something gentle. First time doing this.",
-    "A dog who can handle a small flat.",
-    "We lost our old dog in March. Ready again.",
-  ],
-  "dog:baby": ["The kids have been asking for a puppy.", "I have the summer off. Good timing."],
-  "dog:young": ["Looking for a running partner.", "Something with energy. I hike a lot."],
-  "dog:adult": ["A steady dog. I work from home.", "A dog for the shop. Friendly, calm."],
-  "dog:senior": ["A quiet dog for a quiet house.", "I want an older dog. No surprises."],
-  "cat:any": ["A cat who is fine on their own.", "Something affectionate but independent."],
-  "cat:baby": ["The kids have been asking for a kitten.", "Two kittens, if you have them."],
-  "cat:young": ["A young cat. I have a sunny window.", "Playful, but past the baby stage."],
-  "cat:adult": ["A cat who wants to sit near me.", "I work nights. Independent is fine."],
-  "cat:senior": ["I want an older cat. We can be slow together.", "A senior cat. I have a quiet room."],
+  "dog:any": ["quote.dog.any.1", "quote.dog.any.2", "quote.dog.any.3"],
+  "dog:baby": ["quote.dog.baby.1", "quote.dog.baby.2"],
+  "dog:young": ["quote.dog.young.1", "quote.dog.young.2"],
+  "dog:adult": ["quote.dog.adult.1", "quote.dog.adult.2"],
+  "dog:senior": ["quote.dog.senior.1", "quote.dog.senior.2"],
+  "cat:any": ["quote.cat.any.1", "quote.cat.any.2"],
+  "cat:baby": ["quote.cat.baby.1", "quote.cat.baby.2"],
+  "cat:young": ["quote.cat.young.1", "quote.cat.young.2"],
+  "cat:adult": ["quote.cat.adult.1", "quote.cat.adult.2"],
+  "cat:senior": ["quote.cat.senior.1", "quote.cat.senior.2"],
 };
 
 export function makeAdopter(rng: Rng, day: number, usedNames: Set<string>): Adopter {

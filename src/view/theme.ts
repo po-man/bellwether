@@ -1,11 +1,4 @@
-import type {
-  AgeGroup,
-  BreedGroup,
-  ColorGroup,
-  Condition,
-  IntakeType,
-  Species,
-} from "../contracts";
+import type { ColorGroup } from "../contracts";
 
 export const PALETTE = {
   ink: "#211d19",
@@ -44,67 +37,12 @@ export const COAT_CSS: Record<ColorGroup, string> = {
   other: "#8a7a66",
 };
 
-export const SPECIES_LABEL: Record<Species, string> = {
-  dog: "Dog",
-  cat: "Cat",
-  bird: "Bird",
-};
-
-export const AGE_LABEL: Record<AgeGroup, string> = {
-  baby: "Baby",
-  young: "Young",
-  adult: "Adult",
-  senior: "Senior",
-};
-
-export const BREED_LABEL: Record<BreedGroup, string> = {
-  pit: "Pit-type",
-  small: "Small breed",
-  shepherd: "Shepherd-type",
-  hound: "Hound/retriever",
-  domestic: "Domestic",
-  fancy: "Fancy breed",
-  other: "Mixed",
-};
-
-export const CONDITION_LABEL: Record<Condition, string> = {
-  normal: "Healthy",
-  injured: "Injured",
-  sick: "Sick",
-  neonatal: "Neonatal",
-  aged: "Aged",
-  behavior: "Behavioural",
-  other: "Unknown",
-};
-
-export const INTAKE_LABEL: Record<IntakeType, string> = {
-  stray: "Stray",
-  surrender: "Owner surrender",
-  assist: "Public assist",
-  abandoned: "Abandoned",
-  wildlife: "Wildlife",
-  other: "Transfer",
-};
-
-export const FOSTER_LABEL = {
-  bottle: "Bottle-feeder",
-  dog: "Dog foster",
-  quiet: "Quiet room",
-} as const;
-
 export function initials(name: string): string {
   return name
     .split(/\s+/)
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
-}
-
-export function stressWord(stress: number): string {
-  if (stress >= 80) return "breaking down";
-  if (stress >= 60) return "stressed";
-  if (stress >= 40) return "settling";
-  return "calm";
 }
 
 export function daySky(day: number, maxDays: number): number {

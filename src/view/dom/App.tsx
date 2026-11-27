@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ActionId, GameViewModel } from "../../contracts";
 import type { GameApi, StageFocus, ViewStore } from "../api";
+import { useI18n } from "../../i18n/LocaleProvider";
 import { Stage } from "./Stage";
 import {
   AdopterPanel,
@@ -32,6 +33,7 @@ const INTRO_KEY = "bellwether.intro.v1";
 
 export function App({ store, api }: { store: ViewStore; api: GameApi }) {
   const vm = useSyncExternalStore(store.subscribe, store.getState, store.getState);
+  const { t } = useI18n();
   const [introOpen, setIntroOpen] = useState(() => {
     try {
       return !window.localStorage.getItem(INTRO_KEY);
@@ -216,41 +218,49 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
         </div>
       </main>
 
-      <nav className="mobile-tabs" aria-label="Panels">
+      <nav className="mobile-tabs" aria-label={t("nav.panels")}>
         <TabButton
           active={mobileTab === "intake"}
-          note={vm.newcomers.length > 0 ? `${vm.newcomers.length} new` : undefined}
+          note={
+            vm.newcomers.length > 0
+              ? t("tabs.new", { n: vm.newcomers.length })
+              : undefined
+          }
           ariaLabel={
             vm.newcomers.length > 0
-              ? `Intake, ${vm.newcomers.length} new animals today, no action required`
+              ? t("tabs.aria.intake", { n: vm.newcomers.length })
               : undefined
           }
           onClick={() => selectTab("intake")}
-          label="Intake"
+          label={t("tabs.intake")}
         />
         <TabButton
           active={mobileTab === "desk"}
-          note={vm.adopters.length > 0 ? `${vm.adopters.length} waiting` : undefined}
+          note={
+            vm.adopters.length > 0
+              ? t("tabs.waiting", { n: vm.adopters.length })
+              : undefined
+          }
           ariaLabel={
             vm.adopters.length > 0
-              ? `Desk, ${vm.adopters.length} adopters waiting`
+              ? t("tabs.aria.desk", { n: vm.adopters.length })
               : undefined
           }
           onClick={() => selectTab("desk")}
-          label="Desk"
+          label={t("tabs.desk")}
         />
         <TabButton
           active={mobileTab === "care"}
           onClick={() => selectTab("care")}
-          label="Care"
+          label={t("tabs.care")}
         />
         <TabButton
           active={mobileTab === "log"}
           onClick={() => selectTab("log")}
-          label="Log"
+          label={t("tabs.log")}
         />
         <button type="button" className="mobile-end" onClick={endDay} disabled={vm.phase !== "day"}>
-          End day
+          {t("hud.endDay")}
         </button>
       </nav>
 
@@ -287,9 +297,9 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
       />
       <ConfirmModal
         open={confirmEuth}
-        title={`Euthanise ${vm.selected?.name ?? "this animal"}?`}
-        body="This is permanent. It costs one staff action and 15 morale. The weekly report will include it."
-        confirmLabel="Euthanise"
+        title={t("euth.title", { name: vm.selected?.name ?? t("common.thisAnimal") })}
+        body={t("euth.body")}
+        confirmLabel={t("euth.confirm")}
         tone="bad"
         onConfirm={() => {
           if (vm.selected) api.dispatch({ type: "euthanize", id: vm.selected.id });
@@ -298,17 +308,26 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
       />
       <ConfirmModal
         open={confirmEnd}
-        title="End the day?"
-        body={`${vm.actionsLeft} staff action${vm.actionsLeft === 1 ? "" : "s"} left and ${vm.adopters.length} adopter${vm.adopters.length === 1 ? "" : "s"} still at the desk. Overnight outcomes will resolve.`}
-        confirmLabel="End the day"
+        title={t("endDay.title")}
+        body={t("endDay.body", {
+          actionsLabel: t(
+            vm.actionsLeft === 1 ? "count.action.one" : "count.action.other",
+            { n: vm.actionsLeft }
+          ),
+          adoptersLabel: t(
+            vm.adopters.length === 1 ? "count.adopter.one" : "count.adopter.other",
+            { n: vm.adopters.length }
+          ),
+        })}
+        confirmLabel={t("endDay.confirm")}
         onConfirm={() => api.dispatch({ type: "endDay" })}
         onClose={() => setConfirmEnd(false)}
       />
       <ConfirmModal
         open={confirmNew}
-        title="Start a new week?"
-        body="The current save will be replaced. A new intake mix and a new adopter queue will be generated."
-        confirmLabel="New week"
+        title={t("newWeek.title")}
+        body={t("newWeek.body")}
+        confirmLabel={t("newWeek.confirm")}
         onConfirm={newWeek}
         onClose={() => setConfirmNew(false)}
       />

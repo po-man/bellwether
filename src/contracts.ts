@@ -25,6 +25,13 @@ export type FosterKind = "bottle" | "dog" | "quiet";
 export type Phase = "day" | "night" | "report";
 export type ActionId = "floor" | "foster" | "medical" | "transfer" | "bio" | "euthanize";
 
+export interface MessageRef {
+  key: string;
+  params?: Record<string, string | number>;
+}
+
+export type LocalizedValue = string | MessageRef;
+
 /** Player intents are the only way the view can change the model. */
 export type PlayerIntent =
   | { type: "select"; id: string | null }
@@ -168,6 +175,7 @@ export interface ScenarioVM {
   contentWarning: string;
   days: number;
   dayNames: string[];
+  dayNamesShort: string[];
   corridorCapacity: number;
   cta: { label: string; url: string };
 }
@@ -201,6 +209,7 @@ export interface ArchiveVM {
 }
 
 export interface GameViewModel {
+  locale: "en" | "zh-HK";
   revision: number;
   seed: number;
   day: number;

@@ -1,6 +1,7 @@
 import type { GameViewModel } from "../contracts";
 import qrcode from "qrcode-generator";
 import { GAME_URL } from "./config";
+import type { MessageKey } from "../i18n";
 
 export const POSTER_WIDTH = 1080;
 export const POSTER_HEIGHT = 1440;
@@ -15,16 +16,16 @@ const SAGE = "#7c8b6f";
 const BLUE = "#5f7f8f";
 const GREY = "#8c8a82";
 const LINE = "rgba(33, 29, 25, 0.22)";
-const SERIF = "Iowan Old Style, Palatino, Georgia, serif";
-const SANS = "'Avenir Next', 'Segoe UI', sans-serif";
+const SERIF = "Iowan Old Style, Palatino, Georgia, \"Noto Serif TC\", \"Songti TC\", \"PingFang HK\", serif";
+const SANS = "'Avenir Next', 'Segoe UI', \"PingFang HK\", \"Noto Sans TC\", sans-serif";
 
 const MOSAIC = [
-  { key: "adopted", label: "adopted", color: RUST },
-  { key: "transferred", label: "transferred", color: SAGE },
-  { key: "rto", label: "to owner", color: BLUE },
-  { key: "euthanized", label: "euthanised", color: INK },
-  { key: "died", label: "died", color: GREY },
-  { key: "still", label: "still here", color: PAPER_3 },
+  { key: "adopted", label: "poster.legend.adopted", color: RUST },
+  { key: "transferred", label: "poster.legend.transferred", color: SAGE },
+  { key: "rto", label: "poster.legend.toOwner", color: BLUE },
+  { key: "euthanized", label: "poster.legend.euthanised", color: INK },
+  { key: "died", label: "poster.legend.died", color: GREY },
+  { key: "still", label: "poster.legend.still", color: PAPER_3 },
 ] as const;
 
 function wrap(
@@ -132,7 +133,7 @@ function paw(
   ctx.fill();
 }
 
-function drawCrest(ctx: CanvasRenderingContext2D) {
+function drawCrest(ctx: CanvasRenderingContext2D, label: string) {
   ctx.fillStyle = PAPER_2;
   ctx.strokeStyle = LINE;
   ctx.lineWidth = 1;
@@ -174,14 +175,15 @@ function drawCrest(ctx: CanvasRenderingContext2D) {
   ctx.fillStyle = INK_SOFT;
   ctx.font = `700 8px ${SANS}`;
   ctx.textAlign = "center";
-  ctx.fillText("NORTH WING", 124, 132);
+  ctx.fillText(label, 124, 132);
   ctx.textAlign = "left";
 }
 
 function drawMosaic(
   ctx: CanvasRenderingContext2D,
   vm: GameViewModel,
-  top: number
+  top: number,
+  t: (key: MessageKey, params?: Record<string, string | number>) => string
 ): { bottom: number; width: number; x: number } {
   const intakes = Math.max(0, vm.totals.intakes);
   const counts: Record<string, number> = {
@@ -235,10 +237,10 @@ function drawMosaic(
 
   const entries = MOSAIC.filter((item) => counts[item.key]).map((item) => ({
     color: item.color as string | null,
-    text: `${item.label} ${counts[item.key]}`,
+    text: `${t(item.label as MessageKey)} ${counts[item.key]}`,
   }));
   const extra = tiles.length - shown;
-  if (extra > 0) entries.push({ color: null, text: `+${extra} more` });
+  if (extra > 0) entries.push({ color: null, text: t("poster.legend.more", { n: extra }) });
 
   let legendY = top + rows * (tile + gap) + 30;
   const legendGap = 26;
@@ -312,7 +314,7 @@ function drawWeekRibbon(
     ctx.font = `700 13px ${SANS}`;
     ctx.textAlign = "center";
     ctx.fillText(
-      (vm.scenario.dayNames[index] ?? "").slice(0, 3).toUpperCase(),
+      vm.scenario.dayNamesShort[index] ?? (vm.scenario.dayNames[index] ?? "").slice(0, 3),
       x + dayW / 2,
       top + 18
     );
@@ -354,7 +356,11 @@ function drawQr(
  * The whole week on one 3:4 page. Used by the mobile report preview and by
  * "Save and Share", so what the player sees is what they share.
  */
-export function drawReportPoster(ctx: CanvasRenderingContext2D, vm: GameViewModel): void {
+export function drawReportPoster(
+  ctx: CanvasRenderingContext2D,
+  vm: GameViewModel,
+  t: (key: MessageKey, params?: Record<string, string | number>) => string
+): void {
   const report = vm.finalReport;
   if (!report) return;
 
@@ -363,12 +369,12 @@ export function drawReportPoster(ctx: CanvasRenderingContext2D, vm: GameViewMode
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
 
-  drawCrest(ctx);
+  drawCrest(ctx, t("stage.northWing"));
 
   ctx.fillStyle = INK;
   ctx.font = `700 46px ${SERIF}`;
   ctx.textAlign = "center";
-  ctx.fillText("THE BELLWETHER LEDGER", POSTER_WIDTH / 2, 84);
+  ctx.fillText(t("poster.masthead"), POSTER_WIDTH / 2, 84);
   ctx.textAlign = "left";
 
   // The QR lives in the empty top-right corner, so the poster can be shorter
@@ -399,23 +405,23 @@ export function drawReportPoster(ctx: CanvasRenderingContext2D, vm: GameViewMode
   ctx.fillStyle = RUST;
   ctx.font = `700 21px ${SANS}`;
   ctx.textAlign = "center";
-  ctx.fillText(`THE WEEK IN ${vm.totals.intakes} ANIMALS`, POSTER_WIDTH / 2, y + 30);
+  ctx.fillText(t("poster.weekIn", { n: vm.totals.intakes }), POSTER_WIDTH / 2, y + 30);
   ctx.textAlign = "left";
-  const mosaic = drawMosaic(ctx, vm, y + 50);
+  const mosaic = drawMosaic(ctx, vm, y + 50, t);
   y = mosaic.bottom;
 
   // Seven-day shape, matched to the mosaic width.
   ctx.fillStyle = INK_SOFT;
   ctx.font = `700 21px ${SANS}`;
   ctx.textAlign = "center";
-  ctx.fillText("THE SHAPE OF THE WEEK", POSTER_WIDTH / 2, y);
+  ctx.fillText(t("poster.shape"), POSTER_WIDTH / 2, y);
   ctx.textAlign = "left";
   y = drawWeekRibbon(ctx, vm, y + 18, mosaic.width, mosaic.x);
 
   // Stats.
   ctx.fillStyle = INK_SOFT;
   ctx.font = `700 21px ${SANS}`;
-  ctx.fillText("YOUR WEEK", 64, y);
+  ctx.fillText(t("poster.yourWeek"), 64, y);
   const statsTop = y + 36;
   const colW = 436;
   const rowStep = 72;
@@ -439,10 +445,10 @@ export function drawReportPoster(ctx: CanvasRenderingContext2D, vm: GameViewMode
   const compareTop = statsBottom + 50;
   ctx.fillStyle = INK_SOFT;
   ctx.font = `700 21px ${SANS}`;
-  ctx.fillText("YOU / THE 2024 RECORDS", 64, compareTop);
+  ctx.fillText(t("poster.compare"), 64, compareTop);
   ctx.font = `600 14px ${SANS}`;
   ctx.textAlign = "right";
-  ctx.fillText("YOU", 724, compareTop);
+  ctx.fillText(t("poster.you"), 724, compareTop);
   ctx.fillText("2024", 952, compareTop);
   ctx.textAlign = "left";
 
@@ -467,9 +473,9 @@ export function drawReportPoster(ctx: CanvasRenderingContext2D, vm: GameViewMode
   // keeps only the QR and a quiet footer.
   ctx.fillStyle = INK_SOFT;
   ctx.font = `500 16px ${SANS}`;
-  ctx.fillText("BELLWETHER · SEVEN DAYS", 64, POSTER_HEIGHT - 32);
+  ctx.fillText(t("poster.footerLeft"), 64, POSTER_HEIGHT - 32);
   ctx.textAlign = "right";
-  ctx.fillText("FICTIONAL CITY · REAL ARITHMETIC", POSTER_WIDTH - 64, POSTER_HEIGHT - 32);
+  ctx.fillText(t("poster.footerRight"), POSTER_WIDTH - 64, POSTER_HEIGHT - 32);
   ctx.textAlign = "left";
 
   // A small rust accent, like a stamp.

@@ -6,6 +6,13 @@ import type {
 import { createGame, matchPreview, reduce } from "../domain/game";
 import type { CalibrationData, GameState, Scenario } from "../domain/types";
 import { toViewModel } from "./selectors";
+import {
+  detectLocale,
+  localizeLogMessage,
+  translate,
+  type Locale,
+  type MessageKey,
+} from "../i18n";
 import { Store } from "./store";
 import {
   browserClock,
@@ -16,8 +23,8 @@ import {
   type StoragePort,
 } from "./ports";
 
-const SAVE_KEY = "bellwether.save.v1";
-const SAVE_VERSION = 2;
+const SAVE_KEY = "bellwether.save.v2";
+const SAVE_VERSION = 3;
 
 interface SaveEnvelope {
   version: number;
@@ -47,6 +54,7 @@ export class GameController {
   private readonly storage: StoragePort;
   private readonly analytics: AnalyticsPort;
   private readonly clock: ClockPort;
+  private locale: Locale;
 
   constructor(options: GameControllerOptions) {
     this.calibration = options.calibration;
@@ -54,6 +62,7 @@ export class GameController {
     this.storage = options.storage ?? browserStorage;
     this.analytics = options.analytics ?? noopAnalytics;
     this.clock = options.clock ?? browserClock;
+    this.locale = detectLocale();
 
     // An explicit ?seed= is a deliberate request to start that week. It must
     // win over localStorage, otherwise sharing a seed link does nothing when
@@ -64,7 +73,7 @@ export class GameController {
     this.state =
       restored ??
       createGame(explicitSeed ?? randomSeed(), this.scenario, this.calibration);
-    this.store = new Store(toViewModel(this.state, this.calibration));
+    this.store = new Store(toViewModel(this.state, this.calibration, this.locale));
     if (restored) this.analytics.event("resume", { day: this.state.day });
     else this.persist();
   }
@@ -86,7 +95,14 @@ export class GameController {
     const adopter = this.state.adopters.find((a) => a.id === adopterId);
     const animal = this.state.animals.find((a) => a.id === animalId);
     if (!adopter || !animal) return null;
-    return matchPreview(this.state, adopter, animal);
+    const preview = matchPreview(this.state, adopter, animal);
+    if (!preview) return null;
+    return {
+      ...preview,
+      reasons: preview.reasons.map((reason) =>
+        translate(this.locale, reason as MessageKey)
+      ),
+    };
   };
 
   serveAdopter = (adopterId: string, animalId: string): { success: boolean; text: string } | null => {
@@ -95,7 +111,8 @@ export class GameController {
     if (!adopter || !animal) return null;
     this.dispatch({ type: "serveAdopter", adopterId, animalId });
     const after = this.state.animals.find((a) => a.id === animalId);
-    const text = this.state.log[this.state.log.length - 1]?.text ?? "";
+    const last = this.state.log[this.state.log.length - 1];
+    const text = last ? localizeLogMessage(last.message, this.locale) : "";
     return { success: after?.status === "adopted", text };
   };
 
@@ -120,8 +137,16 @@ export class GameController {
     this.storage.remove(SAVE_KEY);
   };
 
+  getLocale = (): Locale => this.locale;
+
+  setLocale = (locale: Locale): void => {
+    if (this.locale === locale) return;
+    this.locale = locale;
+    this.emit();
+  };
+
   private emit() {
-    this.store.setState(toViewModel(this.state, this.calibration));
+    this.store.setState(toViewModel(this.state, this.calibration, this.locale));
   }
 
   private persist() {

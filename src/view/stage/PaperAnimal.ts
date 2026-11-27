@@ -1,5 +1,6 @@
 import { Container, Graphics, Text } from "pixi.js";
 import type { AgeGroup, Condition, Species } from "../../contracts";
+import { translate, type Locale } from "../../i18n";
 
 function shade(color: number, amount: number): number {
   const r = (color >> 16) & 0xff;
@@ -38,7 +39,7 @@ export class PaperAnimal extends Container {
   private readonly badgeText = new Text({
     text: "",
     style: {
-      fontFamily: "Avenir Next, Segoe UI, sans-serif",
+      fontFamily: "Avenir Next, Segoe UI, \"PingFang HK\", \"Noto Sans TC\", sans-serif",
       fontSize: 9,
       fontWeight: "700",
       fill: 0xfffaf0,
@@ -47,7 +48,7 @@ export class PaperAnimal extends Container {
   readonly nameText = new Text({
     text: "",
     style: {
-      fontFamily: "Iowan Old Style, Palatino, Georgia, serif",
+      fontFamily: "Iowan Old Style, Palatino, Georgia, \"Noto Serif TC\", \"Songti TC\", \"PingFang HK\", serif",
       fontSize: 10,
       fontWeight: "600",
       fill: 0x211d19,
@@ -119,23 +120,23 @@ export class PaperAnimal extends Container {
     this.selection.visible = selected;
   }
 
-  setMood(stress: number, status: string, isNew: boolean) {
-    const key = `${stress}|${status}|${isNew}`;
+  setMood(stress: number, status: string, isNew: boolean, locale: Locale = "en") {
+    const key = `${stress}|${status}|${isNew}|${locale}`;
     if (key === this.moodKey) return;
     this.moodKey = key;
 
     let text = "";
     let color = 0xc4552d;
     if (isNew) {
-      text = "NEW";
+      text = translate(locale, "stage.new");
     } else if (status === "medical") {
-      text = "CLINIC";
+      text = translate(locale, "stage.clinic");
       color = 0x5f7f8f;
     } else if (status === "floor") {
-      text = "FLOOR";
+      text = translate(locale, "stage.floor");
       color = 0x7c8b6f;
     } else if (status === "foster") {
-      text = "FOSTER";
+      text = translate(locale, "stage.fosterStatus");
       color = 0x4f6b4a;
     } else if (stress >= 78) {
       text = "!";

@@ -62,9 +62,10 @@ src/
   contracts.ts          shared types only (no logic)
   domain/               pure model: state, reducer, hazards, matching, reports
   application/          controller, store, selectors, browser ports
+  i18n/                 typed English / 繁體（香港） catalogs and locale helpers
   view/
     api.ts              the only surface the view may call
-    theme.ts            palette, labels, paper-cut tokens
+    theme.ts            palette and paper-cut tokens
     dom/                React screens, panels, modals
     stage/              PixiJS scene, paper animals, room
     share.ts            canvas poster share/download
@@ -182,6 +183,17 @@ The domain suite covers:
 The simulation is pure and headless; the tests do not mount Pixi or React.
 
 ---
+
+## Languages
+
+- **English** and **繁體中文（香港）** are supported.
+- The game detects `zh-HK`, `zh-Hant`, `zh-TW` and `zh-MO` browsers; otherwise it starts in English.
+- `?lang=zh-HK` or `?lang=en` overrides detection for a link.
+- The `EN / 繁` switch is in the topbar, the intro, and the help modal. The choice persists in `localStorage`.
+- All UI, logs, reports, poster and share copy are localised. Animal names remain in English in both languages. Breed names, street names and the source name also stay in English; ages, colours and generic labels are localised.
+- Chinese memos are adapted to a Hong Kong voice rather than translated literally.
+
+The catalogs live in `src/i18n/messages.ts`; the Chinese catalog is typed so a missing key fails the build.
 
 ## Deploy
 

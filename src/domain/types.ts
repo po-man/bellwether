@@ -1,5 +1,7 @@
 import type {
   AgeGroup,
+  LocalizedValue,
+  MessageRef,
   AnimalStatus,
   BreedGroup,
   ColorGroup,
@@ -150,7 +152,6 @@ export interface Animal {
   bioDays: number;
   medicalDays: number;
   adoptionBoost: number;
-  story: string;
   isNew: boolean;
   outcomeDay?: number;
 }
@@ -172,6 +173,7 @@ export interface FosterSlot {
 export interface Adopter {
   id: string;
   name: string;
+  /** Message key for the localised quote, e.g. quote.dog.any.1. */
   quote: string;
   species: Species;
   age: AgeGroup | "any";
@@ -182,7 +184,7 @@ export interface Adopter {
 export interface LogEntry {
   id: string;
   day: number;
-  text: string;
+  message: MessageRef;
   tone: "good" | "bad" | "neutral" | "info";
 }
 
@@ -211,21 +213,21 @@ export interface DaySummary {
 
 export interface DayReport {
   day: number;
-  headline: string;
-  lines: Array<{ label: string; value: string; tone?: "good" | "bad" | "neutral" }>;
-  notes: string[];
-  realNote?: string;
+  headline: MessageRef;
+  lines: Array<{ label: string; value: LocalizedValue; tone?: "good" | "bad" | "neutral" }>;
+  notes: MessageRef[];
+  realNote?: MessageRef;
   nextLabel: string;
 }
 
 export interface FinalReport {
-  headline: string;
-  deck: string;
-  lines: Array<{ label: string; value: string }>;
-  comparisons: Array<{ label: string; you: string; real: string }>;
-  caveat: string;
-  sources: Array<{ label: string; value: string }>;
-  archiveStats: Array<{ label: string; value: string }>;
+  headline: MessageRef;
+  deck: MessageRef;
+  lines: Array<{ label: string; value: LocalizedValue }>;
+  comparisons: Array<{ label: string; you: LocalizedValue; real: LocalizedValue }>;
+  caveat: MessageRef;
+  sources: Array<{ label: string; value: LocalizedValue }>;
+  archiveStats: Array<{ label: string; value: LocalizedValue }>;
   cta: { label: string; url: string };
 }
 

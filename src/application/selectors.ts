@@ -7,7 +7,9 @@ import type {
   FinalReportVM,
   GameViewModel,
   KennelVM,
+  LocalizedValue,
   LogVM,
+  MessageRef,
   ViewEvent,
 } from "../contracts";
 import type { Animal, CalibrationData, GameState } from "../domain/types";
@@ -19,50 +21,73 @@ import {
   densityOf,
   occupiedOf,
 } from "../domain/game";
+import {
+  dayName,
+  dayNameShort,
+  localizeAgeLabel,
+  localizeBreedLabel,
+  localizeColorLabel,
+  localizeLocation,
+  localizeLogMessage,
+  localizeValue,
+  localizeWindow,
+  translate,
+  type Locale,
+  type MessageKey,
+} from "../i18n";
 
 const ACTION_META: Record<
   ActionId,
   { label: string; cost: number; ap: number; hint: string }
 > = {
   floor: {
-    label: "Adoption floor",
+    label: "action.floor.label",
     cost: 0,
     ap: 0,
-    hint: "Visible to adopters. The kennel stays occupied.",
+    hint: "action.floor.hint",
   },
   foster: {
-    label: "Foster",
+    label: "action.foster.label",
     cost: 0,
     ap: 1,
-    hint: "Frees a kennel. Lowers stress. Uses a foster home.",
+    hint: "action.foster.hint",
   },
   medical: {
-    label: "Clinic",
+    label: "action.medical.label",
     cost: 120,
     ap: 1,
-    hint: "A check and a quiet run. Off the front room for two days.",
+    hint: "action.medical.hint",
   },
   transfer: {
-    label: "Partner transfer",
+    label: "action.transfer.label",
     cost: 75,
     ap: 1,
-    hint: "Out today. Frees a kennel. The partner takes over.",
+    hint: "action.transfer.hint",
   },
   bio: {
-    label: "New bio",
+    label: "action.bio.label",
     cost: 40,
     ap: 1,
-    hint: "Better photos and words. Raises interest for a few days.",
+    hint: "action.bio.hint",
   },
   euthanize: {
-    label: "Euthanise",
+    label: "action.euthanize.label",
     cost: 0,
     ap: 1,
-    hint: "Only when the medical or behavioural case is beyond us.",
+    hint: "action.euthanize.hint",
   },
 };
 
-export function toAnimalVM(a: Animal): AnimalVM {
+const STORY_CONDITIONS = new Set(["injured", "sick", "neonatal", "aged", "behavior"]);
+
+function storyFor(animal: Animal, locale: Locale): string {
+  const found = localizeLocation(animal.foundAt, locale);
+  const base = translate(locale, `story.${animal.intake}` as MessageKey, { found });
+  if (!STORY_CONDITIONS.has(animal.condition)) return base;
+  return `${base} ${translate(locale, `story.${animal.condition}` as MessageKey)}`;
+}
+
+export function toAnimalVM(a: Animal, locale: Locale): AnimalVM {
   return {
     id: a.id,
     name: a.name,
@@ -72,10 +97,10 @@ export function toAnimalVM(a: Animal): AnimalVM {
     color: a.color,
     condition: a.condition,
     intake: a.intake,
-    ageLabel: a.ageLabel,
-    breedLabel: a.breedLabel,
-    colorLabel: a.colorLabel,
-    foundAt: a.foundAt,
+    ageLabel: localizeAgeLabel(a.ageLabel, locale),
+    breedLabel: localizeBreedLabel(a.breedLabel, locale),
+    colorLabel: localizeColorLabel(a.colorLabel, locale),
+    foundAt: localizeLocation(a.foundAt, locale),
     caseNo: a.caseNo,
     similar: a.similar,
     daysInShelter: a.daysInShelter,
@@ -83,38 +108,40 @@ export function toAnimalVM(a: Animal): AnimalVM {
     status: a.status,
     slotId: a.slotId,
     bioDays: a.bioDays,
-    story: a.story,
+    story: storyFor(a, locale),
     isNew: a.isNew,
   };
 }
 
-function actionsFor(state: GameState, animal: Animal | undefined): ActionVM[] {
+function actionsFor(state: GameState, animal: Animal | undefined, locale: Locale): ActionVM[] {
   if (!animal) return [];
   const availability = actionAvailability(state, animal);
   return availability.map((entry) => {
     const meta = ACTION_META[entry.id];
     return {
       id: entry.id,
-      label: meta.label,
+      label: translate(locale, meta.label as MessageKey),
       cost: meta.cost,
       ap: meta.ap,
       disabled: entry.disabled,
-      reason: entry.reason,
-      hint: meta.hint,
+      reason: entry.reason
+        ? translate(locale, entry.reason as MessageKey)
+        : undefined,
+      hint: translate(locale, meta.hint as MessageKey),
     };
   });
 }
 
-function archiveOf(cal: CalibrationData): ArchiveVM {
+function archiveOf(cal: CalibrationData, locale: Locale): ArchiveVM {
   return {
     meta: {
       source: cal.meta.source,
-      window: cal.meta.window,
+      window: localizeWindow(cal.meta.window, locale),
       intakeRows: cal.meta.intakeRows,
       uniqueAnimals: cal.meta.uniqueAnimals,
       matched: cal.meta.matched,
       matchRate: cal.meta.matchRate,
-      note: cal.meta.note,
+      note: translate(locale, "archive.note"),
       sourceUrl: cal.meta.intakesPage,
     },
     stats: {
@@ -135,20 +162,69 @@ function archiveOf(cal: CalibrationData): ArchiveVM {
   };
 }
 
-function dayReportOf(state: GameState): DayReportVM | null {
-  if (!state.report) return null;
-  return { ...state.report };
+function localizeLines(
+  lines: Array<{ label: string; value: LocalizedValue; tone?: "good" | "bad" | "neutral" }>,
+  locale: Locale
+) {
+  return lines.map((line) => ({
+    label: translate(locale, line.label as MessageKey),
+    value: localizeValue(line.value, locale),
+    tone: line.tone,
+  }));
 }
 
-function finalReportOf(state: GameState): FinalReportVM | null {
-  if (!state.finalReport) return null;
-  return { ...state.finalReport };
+function dayReportOf(state: GameState, locale: Locale): DayReportVM | null {
+  const report = state.report;
+  if (!report) return null;
+  return {
+    day: report.day,
+    headline: localizeValue(report.headline, locale),
+    lines: localizeLines(report.lines, locale),
+    notes: report.notes.map((note: MessageRef) => localizeLogMessage(note, locale)),
+    realNote: report.realNote ? localizeValue(report.realNote, locale) : undefined,
+    nextLabel: translate(locale, report.nextLabel as MessageKey),
+  };
 }
 
-export function toViewModel(state: GameState, cal: CalibrationData): GameViewModel {
+function finalReportOf(state: GameState, locale: Locale): FinalReportVM | null {
+  const report = state.finalReport;
+  if (!report) return null;
+  return {
+    headline: localizeValue(report.headline, locale),
+    deck: localizeValue(report.deck, locale),
+    lines: localizeLines(report.lines, locale),
+    comparisons: report.comparisons.map((comparison) => ({
+      label: translate(locale, comparison.label as MessageKey),
+      you: localizeValue(comparison.you, locale),
+      real: localizeValue(comparison.real, locale),
+    })),
+    caveat: localizeValue(report.caveat, locale),
+    sources: report.sources.map((source) => ({
+      label: translate(locale, source.label as MessageKey),
+      value:
+        source.label === "report.source.window"
+          ? localizeWindow(localizeValue(source.value, locale), locale)
+          : localizeValue(source.value, locale),
+    })),
+    archiveStats: report.archiveStats.map((stat) => ({
+      label: translate(locale, stat.label as MessageKey),
+      value: localizeValue(stat.value, locale),
+    })),
+    cta: {
+      label: translate(locale, report.cta.label as MessageKey),
+      url: report.cta.url,
+    },
+  };
+}
+
+export function toViewModel(
+  state: GameState,
+  cal: CalibrationData,
+  locale: Locale
+): GameViewModel {
   const selectedAnimal = animalById(state, state.selectedId);
   const selected = selectedAnimal && selectedAnimal.status !== "adopted" && selectedAnimal.status !== "transferred" && selectedAnimal.status !== "rto" && selectedAnimal.status !== "euthanized" && selectedAnimal.status !== "died"
-    ? toAnimalVM(selectedAnimal)
+    ? toAnimalVM(selectedAnimal, locale)
     : null;
 
   const kennels: KennelVM[] = state.kennels.map((k) => {
@@ -157,7 +233,7 @@ export function toViewModel(state: GameState, cal: CalibrationData): GameViewMod
       id: k.id,
       kind: k.kind,
       label: k.label,
-      animal: animal && animal.status !== "adopted" && animal.status !== "transferred" && animal.status !== "rto" && animal.status !== "euthanized" && animal.status !== "died" ? toAnimalVM(animal) : null,
+      animal: animal && animal.status !== "adopted" && animal.status !== "transferred" && animal.status !== "rto" && animal.status !== "euthanized" && animal.status !== "died" ? toAnimalVM(animal, locale) : null,
     };
   });
 
@@ -167,8 +243,8 @@ export function toViewModel(state: GameState, cal: CalibrationData): GameViewMod
     return {
       id: f.id,
       kind: f.kind,
-      label: f.label,
-      animal: animal ? toAnimalVM(animal) : null,
+      label: translate(locale, `foster.${f.kind}` as MessageKey),
+      animal: animal ? toAnimalVM(animal, locale) : null,
       compatible: fosterChoices.find((c) => c.id === f.id)?.compatible,
     };
   });
@@ -186,11 +262,12 @@ export function toViewModel(state: GameState, cal: CalibrationData): GameViewMod
   const log: LogVM[] = state.log.slice(-10).map((l) => ({
     id: l.id,
     day: l.day,
-    text: l.text,
+    text: localizeLogMessage(l.message, locale),
     tone: l.tone,
   }));
 
   return {
+    locale,
     revision: state.revision,
     seed: state.seed,
     day: state.day,
@@ -212,28 +289,35 @@ export function toViewModel(state: GameState, cal: CalibrationData): GameViewMod
     },
     kennels,
     fosters,
-    overflow: active.filter((a) => a.status === "overflow").map(toAnimalVM),
-    newcomers: active.filter((a) => a.isNew).map(toAnimalVM),
-    adopters: state.adopters.map((a) => ({ ...a })),
+    overflow: active.filter((a) => a.status === "overflow").map((a) => toAnimalVM(a, locale)),
+    newcomers: active.filter((a) => a.isNew).map((a) => toAnimalVM(a, locale)),
+    adopters: state.adopters.map((a) => ({
+      ...a,
+      quote: translate(locale, a.quote as MessageKey),
+    })),
     history: (state.history ?? []).map((h) => ({ ...h })),
     selected,
-    actions: actionsFor(state, selectedAnimal),
+    actions: actionsFor(state, selectedAnimal, locale),
     log,
-    report: dayReportOf(state),
-    finalReport: finalReportOf(state),
-    archive: archiveOf(cal),
+    report: dayReportOf(state, locale),
+    finalReport: finalReportOf(state, locale),
+    archive: archiveOf(cal, locale),
     events,
     scenario: {
-      city: state.scenario.city,
-      shelter: state.scenario.shelter,
-      tagline: state.scenario.tagline,
-      intro: state.scenario.intro,
-      howTo: state.scenario.howTo,
-      contentWarning: state.scenario.contentWarning,
+      city: translate(locale, "scenario.city"),
+      shelter: translate(locale, "scenario.shelter"),
+      tagline: translate(locale, "scenario.tagline"),
+      intro: translate(locale, "scenario.intro"),
+      howTo: [1, 2, 3, 4].map((n) => translate(locale, `scenario.howTo.${n}` as MessageKey)),
+      contentWarning: translate(locale, "scenario.warning"),
       days: state.scenario.days,
-      dayNames: state.scenario.dayNames,
+      dayNames: [0, 1, 2, 3, 4, 5, 6].map((i) => dayName(locale, i)),
+      dayNamesShort: [0, 1, 2, 3, 4, 5, 6].map((i) => dayNameShort(locale, i)),
       corridorCapacity: state.scenario.corridorCapacity,
-      cta: state.scenario.cta,
+      cta: {
+        label: translate(locale, "scenario.cta"),
+        url: state.scenario.cta.url,
+      },
     },
   };
 }

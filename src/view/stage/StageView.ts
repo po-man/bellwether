@@ -1,6 +1,7 @@
 import { Application, Container, Graphics, Rectangle, Text } from "pixi.js";
 import type { AnimalVM, GameViewModel, KennelVM, ViewEvent } from "../../contracts";
 import type { StageFocus } from "../api";
+import { translate, type Locale, type MessageKey } from "../../i18n";
 import { COAT } from "../theme";
 import { PaperAnimal } from "./PaperAnimal";
 
@@ -13,8 +14,8 @@ const SMALL = { x: 44, y: 590, w: 62, h: 66, gx: 12 };
 const FOSTER = { x: 792, y: 596, w: 122, h: 64, gx: 14 };
 const BENCH = { x: 220, y: 598, w: 520, h: 56 };
 
-const FONT_SERIF = "Iowan Old Style, Palatino, Georgia, serif";
-const FONT_SANS = "Avenir Next, Segoe UI, sans-serif";
+const FONT_SERIF = "Iowan Old Style, Palatino, Georgia, \"Noto Serif TC\", \"Songti TC\", \"PingFang HK\", serif";
+const FONT_SANS = "Avenir Next, Segoe UI, \"PingFang HK\", \"Noto Sans TC\", sans-serif";
 
 function n(hex: string): number {
   return Number.parseInt(hex.replace("#", ""), 16);
@@ -71,6 +72,7 @@ export interface StageCallbacks {
 
 export class StageView {
   private app: Application | null = null;
+  private locale: Locale = "en";
   private disposed = false;
   private world = new Container();
   private layers = {
@@ -97,6 +99,10 @@ export class StageView {
   private beam = new Graphics();
   private lampGlow = new Graphics();
   private overflowBadge = new Container();
+  private t(key: MessageKey, params?: Record<string, string | number>): string {
+    return translate(this.locale, key, params);
+  }
+
   private overflowBadgeText = new Text({
     text: "",
     style: {
@@ -107,9 +113,14 @@ export class StageView {
     },
   });
 
-  async mount(host: HTMLElement, callbacks: StageCallbacks): Promise<void> {
+  async mount(
+    host: HTMLElement,
+    callbacks: StageCallbacks,
+    locale: Locale = "en"
+  ): Promise<void> {
     this.host = host;
     this.callbacks = callbacks;
+    this.locale = locale;
     this.disposed = false;
     const app = new Application();
     await app.init({
@@ -172,8 +183,9 @@ export class StageView {
     if (this.lastVm) this.render(this.lastVm, []);
   }
 
-  render(vm: GameViewModel, events: ViewEvent[]): void {
+  render(vm: GameViewModel, events: ViewEvent[], locale: Locale = this.locale): void {
     this.lastVm = vm;
+    this.locale = locale;
     if (!this.app) return;
     if (vm.revision === this.lastRevision) return;
     this.lastRevision = vm.revision;
@@ -296,7 +308,7 @@ export class StageView {
       sprite.nameText.text = animal.name;
       sprite.nameText.visible = this.focus === "all";
       sprite.setCondition(animal.condition);
-      sprite.setMood(animal.stress, animal.status, animal.isNew);
+      sprite.setMood(animal.stress, animal.status, animal.isNew, this.locale);
       sprite.setSelected(vm.selected?.id === id);
       this.placements.set(id, placement);
     }
@@ -429,7 +441,7 @@ export class StageView {
       label.x = 6;
       label.y = 5;
       c.addChild(label);
-      const openTag = this.label("open", 8, C.inkSoft);
+      const openTag = this.label(this.t("status.open"), 8, C.inkSoft);
       openTag.anchor.set(0.5);
       openTag.x = SMALL.w / 2;
       openTag.y = SMALL.h / 2 + 8;
@@ -453,11 +465,18 @@ export class StageView {
       bg.roundRect(0, 0, rect.w, rect.h, 8).fill(C.white).stroke({ width: 2, color: C.sage, alpha: 0.65 });
       bg.roundRect(6, 6, rect.w - 12, 26, 5).fill(C.sage, 0.25);
       c.addChild(bg);
-      const title = this.label(["BOTTLE", "DOG", "QUIET"][i], 7, C.sage, "700");
+      const title = this.label(
+        this.t(
+          (["stage.bottle", "stage.dog", "stage.quiet"] as MessageKey[])[i]
+        ),
+        7,
+        C.sage,
+        "700"
+      );
       title.x = 8;
       title.y = 3;
       c.addChild(title);
-      const openTag = this.label("open", 8, C.inkSoft);
+      const openTag = this.label(this.t("status.open"), 8, C.inkSoft);
       openTag.anchor.set(0.5);
       openTag.x = rect.w / 2;
       openTag.y = rect.h - 30;
@@ -502,7 +521,7 @@ export class StageView {
     label.x = 7;
     label.y = 5;
     c.addChild(label);
-    const openTag = this.label("open", 9, C.inkSoft);
+    const openTag = this.label(this.t("status.open"), 9, C.inkSoft);
     openTag.anchor.set(0.5);
     openTag.x = rect.w / 2;
     openTag.y = rect.h * 0.52;
@@ -546,22 +565,22 @@ export class StageView {
     sign.roundRect(536, 18, 208, 44, 4).fill(C.paper).stroke({ width: 2, color: C.inkSoft, alpha: 0.25 });
     this.layers.room.addChild(room, sign);
 
-    const title = this.label("NORTH WING", 17, C.ink, "700");
+    const title = this.label(this.t("stage.northWing"), 17, C.ink, "700");
     title.anchor.set(0.5);
     title.x = 640;
     title.y = 33;
     title.style.letterSpacing = 3;
-    const sub = this.label("BELLWETHER COMMUNITY SHELTER", 7, C.inkSoft, "600");
+    const sub = this.label(this.t("stage.shelter"), 7, C.inkSoft, "600");
     sub.anchor.set(0.5);
     sub.x = 640;
     sub.y = 51;
     sub.style.letterSpacing = 1.4;
 
-    const dogs = this.label("DOGS", 9, C.inkSoft, "700");
+    const dogs = this.label(this.t("stage.dogs"), 9, C.inkSoft, "700");
     dogs.x = DOG.x;
     dogs.y = 162;
     dogs.style.letterSpacing = 2;
-    const cats = this.label("CATS", 9, C.inkSoft, "700");
+    const cats = this.label(this.t("stage.cats"), 9, C.inkSoft, "700");
     cats.x = CAT.x;
     cats.y = 162;
     cats.style.letterSpacing = 2;
@@ -582,15 +601,15 @@ export class StageView {
     rug.roundRect(BENCH.x + 4, BENCH.y - 8, BENCH.w - 8, 10, 4).fill(C.paper2);
     this.layers.room.addChild(shelf, rug);
 
-    const fosterLabel = this.label("FOSTER ROOM", 8, C.green, "700");
+    const fosterLabel = this.label(this.t("stage.fosterRoom"), 8, C.green, "700");
     fosterLabel.x = 772;
     fosterLabel.y = 560;
     fosterLabel.style.letterSpacing = 2;
-    const benchLabel = this.label("CORRIDOR", 8, C.red, "700");
+    const benchLabel = this.label(this.t("stage.corridorLabel"), 8, C.red, "700");
     benchLabel.x = BENCH.x + 6;
     benchLabel.y = BENCH.y - 22;
     benchLabel.style.letterSpacing = 2;
-    const smallLabel = this.label("SMALL ANIMALS", 8, C.inkSoft, "700");
+    const smallLabel = this.label(this.t("stage.smallAnimals"), 8, C.inkSoft, "700");
     smallLabel.x = SMALL.x;
     smallLabel.y = SMALL.y - 24;
     smallLabel.style.letterSpacing = 2;
