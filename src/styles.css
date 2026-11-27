@@ -1706,8 +1706,10 @@ p {
   .col-stage {
     display: flex;
     flex-direction: column;
-    position: sticky;
-    top: var(--topbar-h, 72px);
+    position: fixed;
+    top: calc(var(--topbar-h, 57px) + 8px);
+    left: 8px;
+    right: 8px;
     z-index: 15;
     background: var(--paper);
     padding-bottom: 4px;
@@ -2294,65 +2296,59 @@ p {
   margin: 0;
 }
 
-/* Compact phone stage bar: view tabs, hide-map and a one-line summary. */
+/* Compact phone stage bar: four views and a one-line summary. */
 .mobile-stage-bar {
-  padding: 4px 6px 5px;
-}
-
-.mobile-stage-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+  gap: 4px;
+  padding: 3px 5px;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.mobile-stage-bar::-webkit-scrollbar {
+  display: none;
 }
 
 .mobile-stage-bar .stage-camera {
+  flex: 0 0 auto;
   justify-content: flex-start;
   padding: 0;
+  gap: 2px;
 }
 
 .mobile-stage-bar .stage-camera button {
   min-height: 26px;
-  padding: 3px 7px;
+  padding: 3px 5px;
   font-size: 8px;
-}
-
-.stage-map-toggle {
-  flex: 0 0 auto;
-  min-height: 26px;
-  padding: 0 2px;
-  border: 0;
-  background: none;
-  color: var(--ink-soft);
-  font-size: 9px;
-  font-weight: 600;
-  text-decoration: underline dotted;
-}
-
-.stage-map-toggle:hover {
-  color: var(--rust);
 }
 
 .mobile-stage-counts {
   display: flex;
+  flex: 0 0 auto;
   align-items: baseline;
-  gap: 8px;
-  margin-top: 3px;
+  gap: 5px;
   color: var(--ink-soft);
-  font-size: 9px;
+  font-size: 8px;
   white-space: nowrap;
 }
 
 .mobile-stage-counts span + span::before {
   content: "·";
   color: var(--ink-faint);
-  margin-right: 8px;
+  margin-right: 5px;
+}
+
+.mobile-stage-counts .bad,
+.mobile-stage-counts .bad strong {
+  color: var(--red);
 }
 
 .mobile-stage-counts strong {
   color: var(--ink);
   font-family: var(--serif);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
 }
 
@@ -2360,17 +2356,17 @@ p {
   .stage-footer {
     display: none;
   }
-  .col-stage.is-map-hidden .stage-wrap {
-    display: none;
-  }
-}
 
-@media (max-width: 760px) {
-  /* The sticky stage is contained by <main>. If main is allowed to shrink to
-     the viewport while the panels overflow, the stage leaves early. Let main
-     grow with its content so the stage stays stuck for the whole scroll. */
+  /* The stage is fixed, so it cannot be clipped by <main> or by a sticky
+     containing block. The layout reserves the measured stage height. */
   .layout {
     flex: 1 0 auto;
     min-height: calc(100dvh - var(--topbar-h, 57px));
+    padding-top: calc(8px + var(--stage-h, 250px));
+    padding-bottom: 84px;
   }
+}
+
+.shelter-glance strong.bad {
+  color: var(--red);
 }

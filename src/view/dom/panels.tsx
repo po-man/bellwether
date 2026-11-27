@@ -305,7 +305,9 @@ export function DetailPanel({
               </div>
               <div>
                 <span>Corridor</span>
-                <strong>{vm.overflow.length}</strong>
+                <strong className={vm.overflow.length > vm.scenario.corridorCapacity ? "bad" : ""}>
+                  {vm.overflow.length}/{vm.scenario.corridorCapacity}
+                </strong>
               </div>
             </div>
             <button type="button" className="ghost-btn wide" onClick={onArchive}>
@@ -499,41 +501,27 @@ export function MobileStageBar({
   vm,
   focus,
   onFocus,
-  collapsed,
-  onToggle,
 }: {
   vm: GameViewModel;
   focus: StageFocus;
   onFocus: (focus: StageFocus) => void;
-  collapsed: boolean;
-  onToggle: () => void;
 }) {
   const occupied = vm.kennels.filter((k) => k.animal).length;
   const fosters = vm.fosters.filter((f) => f.animal).length;
   return (
     <div className="mobile-stage-bar">
-      <div className="mobile-stage-row">
-        <div className="stage-camera" role="group" aria-label="Stage view">
-          {STAGE_VIEWS.map((view) => (
-            <button
-              key={view.id}
-              type="button"
-              className={focus === view.id ? "is-active" : ""}
-              onClick={() => onFocus(view.id)}
-              aria-pressed={focus === view.id}
-            >
-              {view.label}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          className="stage-map-toggle"
-          onClick={onToggle}
-          aria-expanded={!collapsed}
-        >
-          {collapsed ? "Show map" : "Hide map"}
-        </button>
+      <div className="stage-camera" role="group" aria-label="Stage view">
+        {STAGE_VIEWS.map((view) => (
+          <button
+            key={view.id}
+            type="button"
+            className={focus === view.id ? "is-active" : ""}
+            onClick={() => onFocus(view.id)}
+            aria-pressed={focus === view.id}
+          >
+            {view.label}
+          </button>
+        ))}
       </div>
       <div className="mobile-stage-counts">
         <span>
@@ -542,8 +530,8 @@ export function MobileStageBar({
         <span>
           <strong>{fosters}</strong>/{vm.fosters.length} foster
         </span>
-        <span>
-          <strong>{vm.overflow.length}</strong> corridor
+        <span className={vm.overflow.length > vm.scenario.corridorCapacity ? "bad" : ""}>
+          <strong>{vm.overflow.length}</strong>/{vm.scenario.corridorCapacity} corridor
         </span>
         <span>
           <strong>{vm.morale}</strong> morale
@@ -565,8 +553,8 @@ export function StageFooter({ vm }: { vm: GameViewModel }) {
       <span>
         <strong>{fosters}</strong>/{vm.fosters.length} foster homes
       </span>
-      <span className={vm.overflow.length ? "bad" : ""}>
-        <strong>{vm.overflow.length}</strong> in the corridor
+      <span className={vm.overflow.length > vm.scenario.corridorCapacity ? "bad" : ""}>
+        <strong>{vm.overflow.length}</strong>/{vm.scenario.corridorCapacity} in the corridor
       </span>
       <span className={vm.morale < 30 ? "bad" : ""}>
         <strong>{vm.morale}</strong> morale

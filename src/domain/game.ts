@@ -222,6 +222,10 @@ function addIntakes(state: GameState, cal: CalibrationData, rng: Rng) {
     emit(state, { type: "intake", animalId: animal.id });
     if (animal.status === "overflow") {
       log(state, `${animal.name} is in the corridor. No kennel free.`, "bad");
+      const overflowCount = state.animals.filter((a) => a.status === "overflow").length;
+      if (overflowCount === state.scenario.corridorCapacity + 1) {
+        log(state, "The corridor is over capacity.", "bad");
+      }
     }
   }
 }
@@ -455,6 +459,8 @@ function endDay(state: GameState, ctx: Context): GameState {
 
   spend(next, next.scenario.dailyBurn);
   const occupancy = densityOf(next);
+  const overCorridor =
+    next.animals.filter((a) => a.status === "overflow").length > next.scenario.corridorCapacity;
 
   for (const animal of next.animals) {
     animal.isNew = false;
@@ -474,7 +480,7 @@ function endDay(state: GameState, ctx: Context): GameState {
     if (animal.bioDays > 0) animal.bioDays -= 1;
 
     if (animal.status === "overflow") {
-      animal.stress += 10;
+      animal.stress += overCorridor ? 14 : 10;
     } else if (animal.status === "foster") {
       animal.stress -= 4;
     } else if (animal.status === "medical") {

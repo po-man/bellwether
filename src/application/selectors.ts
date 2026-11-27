@@ -231,6 +231,7 @@ export function toViewModel(state: GameState, cal: CalibrationData): GameViewMod
       contentWarning: state.scenario.contentWarning,
       days: state.scenario.days,
       dayNames: state.scenario.dayNames,
+      corridorCapacity: state.scenario.corridorCapacity,
       cta: state.scenario.cta,
     },
   };

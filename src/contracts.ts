@@ -168,6 +168,7 @@ export interface ScenarioVM {
   contentWarning: string;
   days: number;
   dayNames: string[];
+  corridorCapacity: number;
   cta: { label: string; url: string };
 }
 

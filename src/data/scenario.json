@@ -16,6 +16,7 @@
   "dogKennels": 10,
   "catKennels": 12,
   "smallKennels": 2,
+  "corridorCapacity": 4,
   "fosterSlots": [
     { "id": "foster-bottle", "kind": "bottle", "label": "Bottle-feeder" },
     { "id": "foster-dog", "kind": "dog", "label": "Dog foster" },

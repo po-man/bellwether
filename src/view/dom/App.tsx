@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ActionId, GameViewModel } from "../../contracts";
 import type { GameApi, StageFocus, ViewStore } from "../api";
 import { Stage } from "./Stage";
@@ -52,8 +52,8 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
   const [stageFocus, setStageFocus] = useState<StageFocus>(() =>
     typeof window !== "undefined" && window.matchMedia("(max-width: 760px)").matches ? "dog" : "all"
   );
-  const [stageCollapsed, setStageCollapsed] = useState(false);
   const isPhone = useMedia("(max-width: 760px)");
+  const stageColumnRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!vm.selected) return;
@@ -79,6 +79,24 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
     else if (vm.selected.species === "cat") setStageFocus("cat");
     else setStageFocus("small");
   }, [vm.selected?.id, isPhone]);
+
+  useEffect(() => {
+    if (!isPhone) return;
+    const el = stageColumnRef.current;
+    if (!el) return;
+    const setHeight = () => {
+      const height = Math.round(el.getBoundingClientRect().height);
+      document.documentElement.style.setProperty("--stage-h", `${height}px`);
+    };
+    setHeight();
+    const observer = new ResizeObserver(setHeight);
+    observer.observe(el);
+    window.addEventListener("resize", setHeight);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", setHeight);
+    };
+  }, [isPhone]);
 
   useEffect(() => {
     if (vm.phase === "report") {
@@ -168,20 +186,14 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
           <AdopterPanel vm={vm} onMatch={setMatchAdopter} />
         </div>
 
-        <section className={`col col-stage${isPhone && stageCollapsed ? " is-map-hidden" : ""}`}>
+        <section className="col col-stage" ref={stageColumnRef}>
           <div className="stage-wrap">
             <Stage vm={vm} api={api} focus={stageFocus} />
             <div className="stage-grain" aria-hidden="true" />
             <div className="stage-vignette" aria-hidden="true" />
           </div>
           {isPhone && (
-            <MobileStageBar
-              vm={vm}
-              focus={stageFocus}
-              onFocus={setStageFocus}
-              collapsed={stageCollapsed}
-              onToggle={() => setStageCollapsed((current) => !current)}
-            />
+            <MobileStageBar vm={vm} focus={stageFocus} onFocus={setStageFocus} />
           )}
           <StageFooter vm={vm} />
           <WeekStrip vm={vm} />

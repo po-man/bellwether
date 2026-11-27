@@ -114,6 +114,7 @@ export interface Scenario {
   dogKennels: number;
   catKennels: number;
   smallKennels: number;
+  corridorCapacity: number;
   fosterSlots: Array<{ id: string; kind: FosterKind; label: string }>;
   startBudget: number;
   dailyBurn: number;

@@ -11,7 +11,7 @@ const DOG = { x: 42, y: 182, w: 112, h: 148, cols: 5, gx: 12, gy: 14 };
 const CAT = { x: 724, y: 182, w: 78, h: 148, cols: 6, gx: 8, gy: 14 };
 const SMALL = { x: 44, y: 590, w: 62, h: 66, gx: 12 };
 const FOSTER = { x: 792, y: 596, w: 122, h: 64, gx: 14 };
-const BENCH = { x: 220, y: 598, w: 420, h: 56 };
+const BENCH = { x: 220, y: 598, w: 520, h: 56 };
 
 const FONT_SERIF = "Iowan Old Style, Palatino, Georgia, serif";
 const FONT_SANS = "Avenir Next, Segoe UI, sans-serif";
@@ -96,6 +96,16 @@ export class StageView {
   private nightLayer = new Graphics();
   private beam = new Graphics();
   private lampGlow = new Graphics();
+  private overflowBadge = new Container();
+  private overflowBadgeText = new Text({
+    text: "",
+    style: {
+      fontFamily: FONT_SANS,
+      fontSize: 10,
+      fontWeight: "700",
+      fill: 0xfffaf0,
+    },
+  });
 
   async mount(host: HTMLElement, callbacks: StageCallbacks): Promise<void> {
     this.host = host;
@@ -135,7 +145,17 @@ export class StageView {
     this.beam.eventMode = "none";
     this.lampGlow.eventMode = "none";
     this.layers.room.addChild(this.beam);
-    this.layers.fx.addChild(this.nightLayer, this.lampGlow);
+    this.layers.fx.addChild(this.nightLayer, this.lampGlow, this.overflowBadge);
+    const badgeBg = new Graphics();
+    badgeBg.roundRect(0, 0, 42, 24, 4).fill(C.rust).stroke({ width: 1, color: C.ink, alpha: 0.2 });
+    this.overflowBadgeText.anchor.set(0.5);
+    this.overflowBadgeText.x = 21;
+    this.overflowBadgeText.y = 12;
+    this.overflowBadge.addChild(badgeBg, this.overflowBadgeText);
+    this.overflowBadge.x = BENCH.x + BENCH.w - 44;
+    this.overflowBadge.y = BENCH.y + 8;
+    this.overflowBadge.visible = false;
+    this.overflowBadge.eventMode = "none";
     this.buildEmptyShelter();
 
     app.stage.eventMode = "static";
@@ -213,9 +233,10 @@ export class StageView {
         view.animalId = f.animal.id;
       }
     }
-    vm.overflow.forEach((animal, i) => {
+    const corridorCapacity = vm.scenario.corridorCapacity;
+    vm.overflow.slice(0, corridorCapacity).forEach((animal, i) => {
       next.set(animal.id, {
-        x: BENCH.x + 64 + i * 128,
+        x: BENCH.x + 52 + i * 118,
         y: BENCH.y + 18,
         scale: 0.92,
         stress: animal.stress,
@@ -224,6 +245,9 @@ export class StageView {
         kind: "overflow",
       });
     });
+    const extra = vm.overflow.length - corridorCapacity;
+    this.overflowBadge.visible = extra > 0;
+    if (extra > 0) this.overflowBadgeText.text = `+${extra}`;
 
     // Empty-state tags.
     for (const kennel of vm.kennels) {

@@ -144,6 +144,11 @@ export class GameController {
       if (!Array.isArray(parsed.state.adopters)) return null;
       if (!Array.isArray(parsed.state.log)) return null;
       if (!Array.isArray(parsed.state.history)) return null;
+      if (!parsed.state.scenario) return null;
+      if (!Number.isFinite(parsed.state.scenario.corridorCapacity)) {
+        // Older v2 saves predate the corridor capacity field.
+        parsed.state.scenario.corridorCapacity = this.scenario.corridorCapacity;
+      }
       if (parsed.state.revision < 1) return null;
       return parsed.state;
     } catch {
