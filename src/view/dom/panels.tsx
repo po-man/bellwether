@@ -526,16 +526,26 @@ export function MobileStageBar({
       </div>
       <div className="mobile-stage-counts">
         <span>
-          <strong>{occupied}</strong>/{vm.kennels.length} kennels
+          <strong>
+            {occupied}/{vm.kennels.length}
+          </strong>
+          <em>kennels</em>
         </span>
         <span>
-          <strong>{fosters}</strong>/{vm.fosters.length} foster
+          <strong>
+            {fosters}/{vm.fosters.length}
+          </strong>
+          <em>foster</em>
         </span>
         <span className={vm.overflow.length > vm.scenario.corridorCapacity ? "bad" : ""}>
-          <strong>{vm.overflow.length}</strong>/{vm.scenario.corridorCapacity} corridor
+          <strong>
+            {vm.overflow.length}/{vm.scenario.corridorCapacity}
+          </strong>
+          <em>corridor</em>
         </span>
         <span>
-          <strong>{vm.morale}</strong> morale
+          <strong>{vm.morale}</strong>
+          <em>morale</em>
         </span>
       </div>
     </div>

@@ -802,9 +802,15 @@ p {
 
 .action-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 5px;
   margin-top: 10px;
+}
+
+@media (max-width: 1024px) {
+  .action-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .action-btn {
@@ -840,6 +846,7 @@ p {
 }
 
 .action-label {
+  white-space: nowrap;
   font-family: var(--serif);
   font-size: 13px;
   font-weight: 700;
@@ -1750,7 +1757,7 @@ p {
     display: flex;
     flex-direction: column;
     position: fixed;
-    top: calc(var(--topbar-h, 57px) + 8px);
+    top: var(--topbar-h, 57px);
     left: 8px;
     right: 8px;
     z-index: 15;
@@ -2368,31 +2375,44 @@ p {
 }
 
 .mobile-stage-counts {
-  display: flex;
+  display: grid;
   flex: 0 0 auto;
-  align-items: baseline;
-  gap: 5px;
+  grid-template-columns: repeat(4, auto);
+  gap: 8px;
+  align-items: end;
   color: var(--ink-soft);
   font-size: 8px;
   white-space: nowrap;
 }
 
-.mobile-stage-counts span + span::before {
-  content: "·";
-  color: var(--ink-faint);
-  margin-right: 5px;
-}
-
-.mobile-stage-counts .bad,
-.mobile-stage-counts .bad strong {
-  color: var(--red);
+.mobile-stage-counts span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
 }
 
 .mobile-stage-counts strong {
   color: var(--ink);
   font-family: var(--serif);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
+  line-height: 1.05;
+}
+
+.mobile-stage-counts em {
+  font-style: normal;
+  font-size: 7px;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.mobile-stage-counts .bad,
+.mobile-stage-counts .bad strong,
+.mobile-stage-counts .bad em {
+  color: var(--red);
 }
 
 @media (max-width: 760px) {
@@ -2401,7 +2421,7 @@ p {
   }
 
   .panel {
-    scroll-margin-top: calc(var(--topbar-h, 57px) + var(--stage-h, 250px) + 8px);
+    scroll-margin-top: calc(var(--topbar-h, 57px) + var(--stage-h, 250px));
   }
 
   /* The stage is fixed, so it cannot be clipped by <main> or by a sticky
@@ -2409,7 +2429,7 @@ p {
   .layout {
     flex: 1 0 auto;
     min-height: calc(100dvh - var(--topbar-h, 57px));
-    padding-top: calc(8px + var(--stage-h, 250px));
+    padding-top: var(--stage-h, 250px);
     padding-bottom: 84px;
   }
 }
@@ -2453,4 +2473,9 @@ p {
   .backdrop {
     padding: 8px;
   }
+}
+
+html,
+body {
+  touch-action: pan-x pan-y;
 }

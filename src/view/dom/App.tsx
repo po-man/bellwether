@@ -58,10 +58,15 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
   useEffect(() => {
     if (!vm.selected) return;
     setMobileTab("care");
-    if (isPhone) {
-      requestAnimationFrame(() => requestAnimationFrame(() => scrollToPanel("care")));
-    }
-  }, [vm.selected?.id, isPhone]);
+  }, [vm.selected?.id]);
+
+  useEffect(() => {
+    if (!isPhone || mobileTab !== "care" || !vm.selected) return;
+    const panel = document.querySelector(".panel-detail") as HTMLElement | null;
+    if (!panel) return;
+    panel.scrollTop = 0;
+    panel.scrollIntoView({ block: "start", behavior: "auto" });
+  }, [mobileTab, vm.selected?.id, isPhone]);
 
   useEffect(() => {
     if (!isPhone) {
