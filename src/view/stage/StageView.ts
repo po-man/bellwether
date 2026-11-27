@@ -489,7 +489,9 @@ export class StageView {
     bg.rect(8, 8, rect.w - 16, rect.h - 34).fill(C.wall, 0.55);
     // a little shelf and bowl, so empty kennels still read as rooms
     bg.roundRect(rect.w - 30, rect.h - 36, 20, 5, 2).fill(C.inkSoft, 0.18);
-    bg.circle(16, rect.h - 29, 7).fill(C.paper).stroke({ width: 1.5, color: C.inkSoft, alpha: 0.35 });
+    // Water bowl: rim, shadow and a small blue surface so it reads as a prop.
+    bg.ellipse(18, rect.h - 24, 12, 5.5).fill(C.paper).stroke({ width: 1.5, color: C.inkSoft, alpha: 0.45 });
+    bg.ellipse(18, rect.h - 25, 9, 3.2).fill(C.blue, 0.55);
     c.addChild(shadow, bg);
     const label = this.label(
       kind === "dog" ? `D${id.slice(4)}` : `C${id.slice(4)}`,
