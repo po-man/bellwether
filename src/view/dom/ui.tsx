@@ -101,6 +101,7 @@ export function AnimalChip({
         </span>
       </span>
       <span className="chip-side">
+        {animal.breed === "pit" && <Tag tone="info">PIT</Tag>}
         {statusTag(animal)}
         {animal.stress >= 78 && <Tag tone="bad">!</Tag>}
       </span>

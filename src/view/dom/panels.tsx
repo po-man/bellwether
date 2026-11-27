@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import type { StageFocus } from "../api";
 import type {
   ActionId,
@@ -277,8 +277,8 @@ export function DetailPanel({
   const a = vm.selected;
   const bodyRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    bodyRef.current?.scrollTo({ top: 0, behavior: "auto" });
+  useLayoutEffect(() => {
+    if (bodyRef.current) bodyRef.current.scrollTop = 0;
   }, [a?.id]);
 
   if (!a) {
@@ -332,7 +332,7 @@ export function DetailPanel({
         <h2>Record</h2>
         <span className="panel-count">{a.caseNo}</span>
       </div>
-      <div className="panel-body" ref={bodyRef}>
+      <div className="panel-body" ref={bodyRef} key={a.id}>
         <div className="detail-head">
           <AnimalAvatar animal={a} size={54} />
           <div className="detail-title">
@@ -341,6 +341,7 @@ export function DetailPanel({
               <SpeciesTag animal={a} />
               <Tag tone="neutral">{AGE_LABEL[a.age]}</Tag>
               <ConditionTag animal={a} />
+              {a.breed === "pit" && <Tag tone="info">PIT-TYPE</Tag>}
               {statusTag(a)}
             </div>
           </div>

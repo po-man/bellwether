@@ -2384,6 +2384,10 @@ p {
     display: none;
   }
 
+  .panel {
+    scroll-margin-top: calc(var(--topbar-h, 57px) + var(--stage-h, 250px) + 8px);
+  }
+
   /* The stage is fixed, so it cannot be clipped by <main> or by a sticky
      containing block. The layout reserves the measured stage height. */
   .layout {
@@ -2396,4 +2400,35 @@ p {
 
 .shelter-glance strong.bad {
   color: var(--red);
+}
+
+/* 9:16 report poster (mobile preview and share export). */
+.report-poster {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow);
+}
+
+.mobile-report {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-final-mobile {
+  width: min(430px, 100%);
+  padding: 12px;
+}
+
+.modal-final-mobile .final-actions {
+  margin-top: 0;
+}
+
+.modal-final-mobile .final-actions .primary-btn,
+.modal-final-mobile .final-actions .ghost-btn {
+  width: 100%;
 }

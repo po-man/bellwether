@@ -58,7 +58,9 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
   useEffect(() => {
     if (!vm.selected) return;
     setMobileTab("care");
-    if (isPhone) requestAnimationFrame(() => scrollToPanel("care"));
+    if (isPhone) {
+      requestAnimationFrame(() => requestAnimationFrame(() => scrollToPanel("care")));
+    }
   }, [vm.selected?.id, isPhone]);
 
   useEffect(() => {
@@ -112,21 +114,17 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
 
   const selectTab = (tab: MobileTab) => {
     setMobileTab(tab);
-    if (isPhone) requestAnimationFrame(() => scrollToPanel(tab));
+    if (isPhone) {
+      requestAnimationFrame(() => requestAnimationFrame(() => scrollToPanel(tab)));
+    }
   };
 
   const scrollToPanel = (tab: MobileTab) => {
     const panelName = tab === "desk" ? "adopters" : tab;
     const panel = document.querySelector(`.panel-${panelName}`) as HTMLElement | null;
-    const sticky = document.querySelector(".col-stage") as HTMLElement | null;
-    const topbar = document.querySelector(".topbar") as HTMLElement | null;
-    if (!panel || !sticky) return;
-    const bottom =
-      (topbar?.getBoundingClientRect().height ?? 0) +
-      sticky.getBoundingClientRect().height +
-      10;
-    const top = panel.getBoundingClientRect().top + window.scrollY - bottom;
-    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    if (!panel) return;
+    // The CSS scroll-margin-top accounts for the fixed stage + topbar.
+    panel.scrollIntoView({ block: "start", behavior: "auto" });
   };
 
   const handleAction = (id: ActionId) => {
@@ -304,6 +302,7 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
       <NightReportModal vm={vm} onNext={() => api.dispatch({ type: "nextDay" })} />
       <FinalReportModal
         vm={vm}
+        isPhone={isPhone}
         onArchive={() => setArchiveOpen(true)}
         onNewWeek={() => setConfirmNew(true)}
       />

@@ -676,7 +676,11 @@ function buildFinalReport(state: GameState, ctx: Context): FinalReport {
   const ourAdoption = s.intakes ? (s.adopted / s.intakes) * 100 : 0;
   const cal = ctx.calibration.stats;
   const losText = (value: number | null) =>
-    value == null ? "—" : value === 0 ? "same day" : `${value} days`;
+    value == null
+      ? "—"
+      : value === 0
+        ? "same day"
+        : `${value} ${value === 1 ? "day" : "days"}`;
   return {
     headline: "The week Bellwether had.",
     deck: `${moved} of ${s.intakes} animals moved out of the north wing. The arithmetic behind them is not fiction.`,

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   AdopterVM,
   AnimalVM,
@@ -7,6 +7,7 @@ import type {
 } from "../../contracts";
 import type { GameApi } from "../api";
 import { downloadFrontPage } from "../share";
+import { drawReportPoster, POSTER_HEIGHT, POSTER_WIDTH } from "../report-poster";
 import {
   AGE_LABEL,
   BREED_LABEL,
@@ -139,7 +140,61 @@ export function NightReportModal({
   );
 }
 
-export function FinalReportModal({
+function ReportPoster({ vm }: { vm: GameViewModel }) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const report = vm.finalReport;
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    drawReportPoster(ctx, vm);
+  }, [vm]);
+
+  return (
+    <>
+      <canvas
+        ref={canvasRef}
+        width={POSTER_WIDTH}
+        height={POSTER_HEIGHT}
+        className="report-poster"
+        aria-label="Bellwether weekly report poster"
+      />
+      {report && (
+        <div className="sr-only">
+          <h2>{report.headline}</h2>
+          <p>{report.deck}</p>
+          <ul>
+            {report.lines.map((line) => (
+              <li key={line.label}>
+                {line.label}: {line.value}
+              </li>
+            ))}
+          </ul>
+          <ul>
+            {report.comparisons.map((comparison) => (
+              <li key={comparison.label}>
+                {comparison.label}: you {comparison.you}, the 2024 records{" "}
+                {comparison.real}
+              </li>
+            ))}
+          </ul>
+          <ul>
+            {report.sources.map((source) => (
+              <li key={source.label}>
+                {source.label}: {source.value}
+              </li>
+            ))}
+          </ul>
+          <p>{report.caveat}</p>
+        </div>
+      )}
+    </>
+  );
+}
+
+function FinalReportActions({
   vm,
   onArchive,
   onNewWeek,
@@ -149,70 +204,102 @@ export function FinalReportModal({
   onNewWeek: () => void;
 }) {
   const report = vm.finalReport;
+  if (!report) return null;
   return (
-    <Modal open={!!report} className="modal-final" labelledBy="final-title">
+    <div className="final-actions">
+      <button type="button" className="primary-btn" onClick={() => downloadFrontPage(vm)}>
+        Save the front page
+      </button>
+      <button type="button" className="ghost-btn" onClick={onArchive}>
+        Open the archive
+      </button>
+      <a className="ghost-btn" href={report.cta.url} target="_blank" rel="noreferrer">
+        {report.cta.label}
+      </a>
+      <button type="button" className="ghost-btn" onClick={onNewWeek}>
+        Play another week
+      </button>
+    </div>
+  );
+}
+
+export function FinalReportModal({
+  vm,
+  isPhone,
+  onArchive,
+  onNewWeek,
+}: {
+  vm: GameViewModel;
+  isPhone: boolean;
+  onArchive: () => void;
+  onNewWeek: () => void;
+}) {
+  const report = vm.finalReport;
+  return (
+    <Modal
+      open={!!report}
+      className={`modal-final${isPhone ? " modal-final-mobile" : ""}`}
+      labelledBy="final-title"
+    >
       {report && (
-        <article className="newspaper final">
-          <div className="masthead">THE BELLWETHER LEDGER</div>
-          <div className="dateline">
-            <span>Sunday edition</span>
-            <span>Day {vm.maxDays} of {vm.maxDays}</span>
-            <span>Seed {vm.seed}</span>
+        isPhone ? (
+          <div className="mobile-report">
+            <h2 id="final-title" className="sr-only">
+              {report.headline}
+            </h2>
+            <ReportPoster vm={vm} />
+            <FinalReportActions vm={vm} onArchive={onArchive} onNewWeek={onNewWeek} />
           </div>
-          <h2 id="final-title">{report.headline}</h2>
-          <p className="final-deck">{report.deck}</p>
-          <div className="final-grid">
-            <div className="final-lines">
-              {report.lines.map((line) => (
-                <div key={line.label}>
-                  <span>{line.label}</span>
-                  <strong>{line.value}</strong>
-                </div>
-              ))}
+        ) : (
+          <article className="newspaper final">
+            <div className="masthead">THE BELLWETHER LEDGER</div>
+            <div className="dateline">
+              <span>Sunday edition</span>
+              <span>Day {vm.maxDays} of {vm.maxDays}</span>
+              <span>Seed {vm.seed}</span>
             </div>
-            <div className="final-compare">
-              <h3>You / the 2024 records</h3>
-              {report.comparisons.map((c) => (
-                <div key={c.label} className="compare-row">
-                  <span>{c.label}</span>
-                  <strong>{c.you}</strong>
-                  <em>{c.real}</em>
-                </div>
-              ))}
-              <p className="compare-caveat">{report.caveat}</p>
+            <h2 id="final-title">{report.headline}</h2>
+            <p className="final-deck">{report.deck}</p>
+            <div className="final-grid">
+              <div className="final-lines">
+                {report.lines.map((line) => (
+                  <div key={line.label}>
+                    <span>{line.label}</span>
+                    <strong>{line.value}</strong>
+                  </div>
+                ))}
+              </div>
+              <div className="final-compare">
+                <h3>You / the 2024 records</h3>
+                {report.comparisons.map((c) => (
+                  <div key={c.label} className="compare-row">
+                    <span>{c.label}</span>
+                    <strong>{c.you}</strong>
+                    <em>{c.real}</em>
+                  </div>
+                ))}
+                <p className="compare-caveat">{report.caveat}</p>
+              </div>
             </div>
-          </div>
-          <div className="sources-box">
-            <h3>The numbers behind the week</h3>
-            <p>{report.sources[0]?.value}</p>
-            <dl>
-              {report.sources.slice(1).map((s) => (
-                <div key={s.label}>
-                  <dt>{s.label}</dt>
-                  <dd>{s.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div className="final-actions">
-            <button type="button" className="primary-btn" onClick={() => downloadFrontPage(vm)}>
-              Save the front page
-            </button>
-            <button type="button" className="ghost-btn" onClick={onArchive}>
-              Open the archive
-            </button>
-            <a className="ghost-btn" href={report.cta.url} target="_blank" rel="noreferrer">
-              {report.cta.label}
-            </a>
-            <button type="button" className="ghost-btn" onClick={onNewWeek}>
-              Play another week
-            </button>
-          </div>
-          <p className="fine">
-            Bellwether is invented. The probabilities are not. Every animal in the game is a
-            composite; the archive has the real aggregates.
-          </p>
-        </article>
+            <div className="sources-box">
+              <h3>The numbers behind the week</h3>
+              <p>{report.sources[0]?.value}</p>
+              <dl>
+                {report.sources.slice(1).map((s) => (
+                  <div key={s.label}>
+                    <dt>{s.label}</dt>
+                    <dd>{s.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <FinalReportActions vm={vm} onArchive={onArchive} onNewWeek={onNewWeek} />
+            <p className="fine">
+              Bellwether is invented. The probabilities are not. Every animal in the game is a
+              composite; the archive has the real aggregates.
+            </p>
+          </article>
+        )
       )}
     </Modal>
   );
