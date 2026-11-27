@@ -1379,6 +1379,34 @@ p {
   text-decoration: none;
 }
 
+.report-link {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--paper-2);
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.report-link strong {
+  font-family: var(--serif);
+  font-size: 12px;
+}
+
+.report-link span {
+  color: var(--ink-soft);
+  font-size: 9px;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
+.report-link:hover {
+  background: var(--paper-3);
+}
+
 /* ── Archive ───────────────────────────────────────────────────────── */
 
 .modal-archive {
@@ -2478,7 +2506,8 @@ p {
 }
 
 .modal-final-mobile .final-actions .primary-btn,
-.modal-final-mobile .final-actions .ghost-btn {
+.modal-final-mobile .final-actions .ghost-btn,
+.modal-final-mobile .final-actions .report-link {
   width: 100%;
 }
 

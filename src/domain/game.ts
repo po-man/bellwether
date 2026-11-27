@@ -651,6 +651,11 @@ function buildDayReport(state: GameState, ctx: Context): DayReport {
     lines: [
       { label: "In today", value: String(state.today.intakes) },
       { label: "Moved out", value: String(out), tone: out > 0 ? "good" : "neutral" },
+      // Only surface reclaims on nights they happen; a permanent "0" line
+      // reads like another score to manage.
+      ...(state.today.rto > 0
+        ? [{ label: "To owner", value: String(state.today.rto), tone: "good" as const }]
+        : []),
       { label: "Euthanised", value: String(state.today.euthanized), tone: state.today.euthanized ? "bad" : "neutral" },
       { label: "Kennels", value: `${occupiedOf(state)}/${capacityOf(state)}`, tone: occupancy >= 90 ? "bad" : "neutral" },
       { label: "Budget", value: `$${Math.round(state.budget)}` },

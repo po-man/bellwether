@@ -1,4 +1,6 @@
 import type { GameViewModel } from "../contracts";
+import qrcode from "qrcode-generator";
+import { GAME_URL, GAME_URL_DISPLAY } from "./config";
 
 export const POSTER_WIDTH = 1080;
 export const POSTER_HEIGHT = 1920;
@@ -19,7 +21,7 @@ const SANS = "'Avenir Next', 'Segoe UI', sans-serif";
 const MOSAIC = [
   { key: "adopted", label: "adopted", color: RUST },
   { key: "transferred", label: "transferred", color: SAGE },
-  { key: "rto", label: "returned", color: BLUE },
+  { key: "rto", label: "to owner", color: BLUE },
   { key: "euthanized", label: "euthanised", color: INK },
   { key: "died", label: "died", color: GREY },
   { key: "still", label: "still here", color: PAPER_3 },
@@ -194,7 +196,7 @@ function drawMosaic(ctx: CanvasRenderingContext2D, vm: GameViewModel, top: numbe
     ctx.fillText(`+${extra} more`, POSTER_WIDTH - 64, legendY);
     ctx.textAlign = "left";
   }
-  return legendY + 36;
+  return legendY + 50;
 }
 
 function drawWeekRibbon(ctx: CanvasRenderingContext2D, vm: GameViewModel, top: number): number {
@@ -224,7 +226,48 @@ function drawWeekRibbon(ctx: CanvasRenderingContext2D, vm: GameViewModel, top: n
     ctx.textAlign = "left";
   });
 
-  return top + height + 34;
+  return top + height + 44;
+}
+
+function drawQr(
+  ctx: CanvasRenderingContext2D,
+  url: string,
+  x: number,
+  y: number,
+  size: number
+) {
+  if (!url) return;
+  const qr = qrcode(0, "M");
+  qr.addData(url);
+  qr.make();
+  const count = qr.getModuleCount();
+  const quiet = 3;
+  const cell = size / (count + quiet * 2);
+  ctx.fillStyle = "#fffaf0";
+  ctx.fillRect(x, y, size, size);
+  ctx.fillStyle = INK;
+  for (let row = 0; row < count; row += 1) {
+    for (let col = 0; col < count; col += 1) {
+      if (!qr.isDark(row, col)) continue;
+      ctx.fillRect(x + (col + quiet) * cell, y + (row + quiet) * cell, cell, cell);
+    }
+  }
+}
+
+function drawSourceCell(
+  ctx: CanvasRenderingContext2D,
+  labelText: string,
+  value: string,
+  x: number,
+  y: number,
+  maxWidth: number
+) {
+  ctx.fillStyle = INK_SOFT;
+  ctx.font = `600 17px ${SANS}`;
+  ctx.fillText(labelText.toUpperCase(), x, y);
+  ctx.fillStyle = INK;
+  ctx.font = `400 21px ${SERIF}`;
+  return wrap(ctx, value, x, y + 23, maxWidth, 23);
 }
 
 /**
@@ -287,19 +330,19 @@ export function drawReportPoster(ctx: CanvasRenderingContext2D, vm: GameViewMode
     const col = index % 2;
     const row = Math.floor(index / 2);
     const x = 64 + col * (colW + 48);
-    const rowY = statsTop + row * 68;
+    const rowY = statsTop + row * 64;
     ctx.fillStyle = INK_SOFT;
-    ctx.font = `600 22px ${SANS}`;
+    ctx.font = `600 20px ${SANS}`;
     ctx.fillText(line.label.toUpperCase(), x, rowY);
     ctx.fillStyle = INK;
-    ctx.font = `700 46px ${SERIF}`;
-    ctx.fillText(line.value, x, rowY + 34);
+    ctx.font = `700 42px ${SERIF}`;
+    ctx.fillText(line.value, x, rowY + 38);
   });
-  const statsBottom = statsTop + 4 * 68 - 12;
+  const statsBottom = statsTop + 4 * 64 - 8;
   rule(ctx, statsBottom + 18);
 
   // Comparisons.
-  const compareTop = statsBottom + 60;
+  const compareTop = statsBottom + 52;
   ctx.fillStyle = INK_SOFT;
   ctx.font = `700 21px ${SANS}`;
   ctx.fillText("YOU / THE 2024 RECORDS", 64, compareTop);
@@ -323,12 +366,12 @@ export function drawReportPoster(ctx: CanvasRenderingContext2D, vm: GameViewMode
     ctx.fillText(comparison.real, 952, rowY);
     ctx.textAlign = "left";
     rule(ctx, rowY + 14);
-    rowY += 48;
+    rowY += 45;
   }
 
-  // Sources, caveat and footer.
-  const boxTop = rowY + 28;
-  const boxHeight = POSTER_HEIGHT - boxTop - 104;
+  // Sources, QR link, caveat and footer.
+  const boxTop = rowY + 20;
+  const boxHeight = POSTER_HEIGHT - boxTop - 94;
   ctx.fillStyle = PAPER_2;
   ctx.strokeStyle = LINE;
   ctx.beginPath();
@@ -339,20 +382,39 @@ export function drawReportPoster(ctx: CanvasRenderingContext2D, vm: GameViewMode
   ctx.fillStyle = INK_SOFT;
   ctx.font = `700 17px ${SANS}`;
   ctx.fillText("THE NUMBERS BEHIND THE WEEK", 88, boxTop + 32);
-  let sourceY = boxTop + 64;
-  for (const source of report.sources) {
-    ctx.fillStyle = INK_SOFT;
-    ctx.font = `600 22px ${SANS}`;
-    ctx.fillText(source.label.toUpperCase(), 88, sourceY);
-    ctx.fillStyle = INK;
-    ctx.font = `400 26px ${SERIF}`;
-    const next = wrap(ctx, source.value, 270, sourceY, 700, 24);
-    sourceY = Math.max(sourceY + 30, next + 6);
-  }
+
+  const sourceTop = boxTop + 54;
+  const leftX = 88;
+  const rightX = 424;
+  const sourceColW = 300;
+  const sources = report.sources;
+  const row1Bottom = Math.max(
+    sources[0] ? drawSourceCell(ctx, sources[0].label, sources[0].value, leftX, sourceTop, sourceColW) : sourceTop,
+    sources[1] ? drawSourceCell(ctx, sources[1].label, sources[1].value, rightX, sourceTop, sourceColW) : sourceTop
+  );
+  const row2Top = row1Bottom + 8;
+  const row2Bottom = Math.max(
+    sources[2] ? drawSourceCell(ctx, sources[2].label, sources[2].value, leftX, row2Top, sourceColW) : row2Top,
+    sources[3] ? drawSourceCell(ctx, sources[3].label, sources[3].value, rightX, row2Top, sourceColW) : row2Top
+  );
+  const methodBottom = sources[4]
+    ? drawSourceCell(ctx, sources[4].label, sources[4].value, leftX, row2Bottom + 8, 904)
+    : row2Bottom;
 
   ctx.fillStyle = INK_SOFT;
-  ctx.font = `italic 22px ${SERIF}`;
-  wrap(ctx, report.caveat, 88, Math.min(sourceY + 4, boxTop + boxHeight - 52), 860, 23);
+  ctx.font = `italic 20px ${SERIF}`;
+  wrap(ctx, report.caveat, 88, methodBottom + 9, 904, 23);
+
+  const qrSize = 100;
+  const qrX = 850;
+  const qrY = boxTop + 50;
+  drawQr(ctx, GAME_URL, qrX, qrY, qrSize);
+  ctx.fillStyle = RUST;
+  ctx.font = `700 10px ${SANS}`;
+  ctx.fillText("PLAY THE WEEK", qrX, qrY + qrSize + 22);
+  ctx.fillStyle = INK_SOFT;
+  ctx.font = `500 10px ${SANS}`;
+  wrap(ctx, GAME_URL_DISPLAY, qrX, qrY + qrSize + 38, 158, 13);
 
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2;

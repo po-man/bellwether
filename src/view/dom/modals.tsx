@@ -6,7 +6,8 @@ import type {
   MatchPreview,
 } from "../../contracts";
 import type { GameApi } from "../api";
-import { downloadFrontPage } from "../share";
+import { GAME_URL, GAME_URL_DISPLAY } from "../config";
+import { shareFrontPage } from "../share";
 import { drawReportPoster, POSTER_HEIGHT, POSTER_WIDTH } from "../report-poster";
 import {
   AGE_LABEL,
@@ -204,12 +205,28 @@ function FinalReportActions({
   onNewWeek: () => void;
 }) {
   const report = vm.finalReport;
+  const [sharing, setSharing] = useState(false);
   if (!report) return null;
+
+  const onShare = async () => {
+    if (sharing) return;
+    setSharing(true);
+    try {
+      await shareFrontPage(vm);
+    } finally {
+      setSharing(false);
+    }
+  };
+
   return (
     <div className="final-actions">
-      <button type="button" className="primary-btn" onClick={() => downloadFrontPage(vm)}>
-        Save the front page
+      <button type="button" className="primary-btn" onClick={onShare} disabled={sharing}>
+        {sharing ? "Preparing the page…" : "Save and Share"}
       </button>
+      <a className="report-link" href={GAME_URL} target="_blank" rel="noreferrer">
+        <strong>Play Bellwether</strong>
+        <span>{GAME_URL_DISPLAY}</span>
+      </a>
       <button type="button" className="ghost-btn" onClick={onArchive}>
         Open the archive
       </button>

@@ -22,6 +22,14 @@ npm run calibrate  # re-fetch the source data and rebuild src/data/calibration.j
 
 `npm run calibrate` needs network access to `data.austintexas.gov`. The generated `calibration.json` is committed, so the game builds without it.
 
+Set the public game URL at build time so the report poster, its QR code and the share text point at the deployed game:
+
+```bash
+VITE_GAME_URL=https://your-domain.example/bellwether/ npm run build
+```
+
+In local development the URL falls back to the current page. Copy `.env.example` to `.env` if you prefer a file.
+
 An explicit seed in the URL starts a fresh run and overrides localStorage, e.g. `?seed=16`. Bird seeds for day one include 16, 28, 34, 43, 44 and 49; birds live in S1/S2, so switch the phone camera to **Small**.
 
 ---
@@ -31,7 +39,7 @@ An explicit seed in the URL starts a fresh run and overrides localStorage, e.g. 
 - **Morning:** 4–6 animals arrive. They are placed into kennels; if there is no room, they go to the corridor and their stress climbs.
 - **Day:** two staff actions. Foster, clinic, partner transfer, or a new bio. Putting an animal on the adoption floor is free.
 - **Adopters:** 3–6 people arrive with species, age, breed and colour preferences. You introduce one animal per visit. A bad introduction walks out.
-- **Night:** stress, walk-in adoptions, owner reunions, partner transfers, and the occasional outbreak resolve. Then the *Bellwether Ledger* prints a report.
+- **Night:** stress, walk-in adoptions, owner reclaims (returned to owner), partner transfers, and the occasional outbreak resolve. Then the *Bellwether Ledger* prints a report.
 - **Sunday:** the front page. Your week against the real 2024 aggregates.
 
 There is no single score. The report card has four honest lines: lives moved out, median stay, welfare incidents, and budget.
@@ -59,7 +67,7 @@ src/
     theme.ts            palette, labels, paper-cut tokens
     dom/                React screens, panels, modals
     stage/              PixiJS scene, paper animals, room
-    share.ts            canvas front-page download
+    share.ts            canvas poster share/download
   data/
     calibration.json    generated from the source data
     scenario.json       Bellwether's world and copy
@@ -145,7 +153,7 @@ A real shelter takes in a median of 30 animals a day. The game runs **one wing**
 - **Paper-cut risograph:** layered paper shapes, halftone grain, letterpress labels, ledger lines. Palette: ink, paper, rust, sage, amber. The stage is SVG-like geometry drawn in Pixi, so it stays crisp and can be re-skinned.
 - **Responsive:** desktop three columns; tablet a full-width stage with tabbed panels; phone a pinned stage with a compact `All / Dogs / Cats / Small` + value/label counts bar and a bottom tab bar. The lists remain the reliable place for names and actions.
 - **Enjoyable first:** no tutorial wall, no stat dump. Three numbers on the HUD, everything else diegetic. The first morning is playable immediately.
-- **Weekly report:** a wide newspaper on desktop; on phones a single 9:16 poster with a shelter crest, an outcome mosaic and a seven-day ribbon. “Save the front page” exports that same 1080×1920 image, with no buttons inside the poster.
+- **Weekly report:** a wide newspaper on desktop; on phones a single 9:16 poster with a shelter crest, an outcome mosaic and a seven-day ribbon. **Save and Share** exports that same 1080×1920 image, with no buttons inside the poster. The poster prints the build-time game URL and a QR code; the share text includes the URL too. Where file sharing is unavailable, the button downloads the PNG.
 - **The data reveal ladder:**
   1. Texture: case numbers, intake dates, `STRAY` stamps, found locations.
   2. Pattern: pit-type dogs linger; neonates need a bottle-feeder; owner surrenders move faster.
@@ -177,7 +185,7 @@ The simulation is pure and headless; the tests do not mount Pixi or React.
 
 ## Deploy
 
-`npm run build` produces a static `dist/`. `base: "./"` makes it work from a GitHub Pages project path or any static host. There is no backend, no runtime API, and no telemetry. Saves live in `localStorage`; share links use `?seed=`.
+`npm run build` produces a static `dist/`; set `VITE_GAME_URL` to the deployed URL so the report and share text link back to it. `base: "./"` makes it work from a GitHub Pages project path or any static host. There is no backend, no runtime API, and no telemetry. Saves live in `localStorage`; share links use `?seed=`.
 
 If you add analytics, wire `application/ports.ts` rather than touching the view.
 
