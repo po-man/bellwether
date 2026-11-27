@@ -1,13 +1,23 @@
 import { useEffect, useRef } from "react";
 import type { GameViewModel } from "../../contracts";
-import type { GameApi } from "../api";
+import type { GameApi, StageFocus } from "../api";
 import { StageView } from "../stage/StageView";
 
-export function Stage({ vm, api }: { vm: GameViewModel; api: GameApi }) {
+export function Stage({
+  vm,
+  api,
+  focus,
+}: {
+  vm: GameViewModel;
+  api: GameApi;
+  focus: StageFocus;
+}) {
   const hostRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<StageView | null>(null);
   const vmRef = useRef(vm);
+  const focusRef = useRef(focus);
   vmRef.current = vm;
+  focusRef.current = focus;
 
   useEffect(() => {
     const host = hostRef.current;
@@ -24,6 +34,7 @@ export function Stage({ vm, api }: { vm: GameViewModel; api: GameApi }) {
           return;
         }
         stageRef.current = stage;
+        stage.setFocus(focusRef.current);
         stage.render(vmRef.current, vmRef.current.events);
       })
       .catch((error) => {
@@ -39,6 +50,10 @@ export function Stage({ vm, api }: { vm: GameViewModel; api: GameApi }) {
   useEffect(() => {
     stageRef.current?.render(vm, vm.events);
   }, [vm]);
+
+  useEffect(() => {
+    stageRef.current?.setFocus(focus);
+  }, [focus]);
 
   return <div className="stage" ref={hostRef} role="img" aria-label="The north wing: kennels, foster room and corridor. Animal actions are available in the panels." />;
 }

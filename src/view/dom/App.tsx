@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { ActionId, GameViewModel } from "../../contracts";
-import type { GameApi, ViewStore } from "../api";
+import type { GameApi, StageFocus, ViewStore } from "../api";
 import { Stage } from "./Stage";
 import {
   AdopterPanel,
@@ -46,10 +46,33 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [confirmNew, setConfirmNew] = useState(false);
   const [mobileTab, setMobileTab] = useState<MobileTab>("intake");
+  const [stageFocus, setStageFocus] = useState<StageFocus>(() =>
+    typeof window !== "undefined" && window.matchMedia("(max-width: 760px)").matches ? "dog" : "all"
+  );
+  const isPhone = useMedia("(max-width: 760px)");
 
   useEffect(() => {
     if (vm.selected) setMobileTab("care");
   }, [vm.selected?.id]);
+
+  useEffect(() => {
+    if (!isPhone) {
+      setStageFocus("all");
+      return;
+    }
+    setStageFocus((current) => (current === "all" ? "dog" : current));
+  }, [isPhone]);
+
+  useEffect(() => {
+    if (!isPhone || !vm.selected) return;
+    if (vm.selected.status === "foster" || vm.selected.status === "overflow") {
+      setStageFocus("all");
+      return;
+    }
+    if (vm.selected.species === "dog") setStageFocus("dog");
+    else if (vm.selected.species === "cat") setStageFocus("cat");
+    else setStageFocus("small");
+  }, [vm.selected?.id, isPhone]);
 
   useEffect(() => {
     if (vm.phase === "report") {
@@ -122,9 +145,30 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
 
         <section className="col col-stage">
           <div className="stage-wrap">
-            <Stage vm={vm} api={api} />
+            <Stage vm={vm} api={api} focus={stageFocus} />
             <div className="stage-grain" aria-hidden="true" />
             <div className="stage-vignette" aria-hidden="true" />
+            {isPhone && (
+              <div className="stage-camera" role="group" aria-label="Stage view">
+                {(["all", "dog", "cat", "small"] as const).map((focus) => (
+                  <button
+                    key={focus}
+                    type="button"
+                    className={stageFocus === focus ? "is-active" : ""}
+                    onClick={() => setStageFocus(focus)}
+                    aria-pressed={stageFocus === focus}
+                  >
+                    {focus === "all"
+                      ? "All"
+                      : focus === "dog"
+                        ? "Dogs"
+                        : focus === "cat"
+                          ? "Cats"
+                          : "Small"}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <StageFooter vm={vm} />
           <WeekStrip vm={vm} />
@@ -262,4 +306,20 @@ function TabButton({
       {count > 0 && <span className="tab-count">{count}</span>}
     </button>
   );
+}
+
+function useMedia(query: string): boolean {
+  const [matches, setMatches] = useState(() =>
+    typeof window === "undefined" ? false : window.matchMedia(query).matches
+  );
+
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    const update = () => setMatches(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, [query]);
+
+  return matches;
 }

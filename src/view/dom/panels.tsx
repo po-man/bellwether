@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import type {
   ActionId,
   ActionVM,
@@ -38,9 +39,30 @@ export function Header({
   onNewWeek: () => void;
   onEndDay: () => void;
 }) {
+  const headerRef = useRef<HTMLElement | null>(null);
   const dayName = vm.scenario.dayNames[(vm.day - 1) % vm.scenario.dayNames.length];
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const setHeight = () => {
+      document.documentElement.style.setProperty(
+        "--topbar-h",
+        `${Math.round(el.getBoundingClientRect().height)}px`
+      );
+    };
+    setHeight();
+    const observer = new ResizeObserver(setHeight);
+    observer.observe(el);
+    window.addEventListener("resize", setHeight);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", setHeight);
+    };
+  }, []);
+
   return (
-    <header className="topbar">
+    <header className="topbar" ref={headerRef}>
       <div className="brand">
         <span className="brand-mark">B</span>
         <span className="brand-text">

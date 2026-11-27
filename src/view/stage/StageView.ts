@@ -1,5 +1,6 @@
 import { Application, Container, Graphics, Rectangle, Text } from "pixi.js";
 import type { AnimalVM, GameViewModel, KennelVM, ViewEvent } from "../../contracts";
+import type { StageFocus } from "../api";
 import { COAT } from "../theme";
 import { PaperAnimal } from "./PaperAnimal";
 
@@ -91,6 +92,7 @@ export class StageView {
   private tweens: Tween[] = [];
   private lastRevision = -1;
   private lastVm: GameViewModel | null = null;
+  private focus: StageFocus = "all";
   private nightLayer = new Graphics();
   private beam = new Graphics();
   private lampGlow = new Graphics();
@@ -268,6 +270,7 @@ export class StageView {
         }
       }
       sprite.nameText.text = animal.name;
+      sprite.nameText.visible = this.focus === "all";
       sprite.setMood(animal.stress, animal.status, animal.isNew);
       sprite.setSelected(vm.selected?.id === id);
       this.placements.set(id, placement);
@@ -287,15 +290,41 @@ export class StageView {
     this.updateLighting(vm.day, vm.maxDays, vm.phase);
   }
 
+  setFocus(focus: StageFocus): void {
+    if (this.focus === focus) return;
+    this.focus = focus;
+    for (const sprite of this.animalSprites.values()) {
+      sprite.nameText.visible = focus === "all";
+    }
+    this.resize();
+  }
+
+  private cameraBounds(): { x: number; y: number; w: number; h: number } {
+    switch (this.focus) {
+      case "dog":
+        return { x: 24, y: 145, w: 660, h: 385 };
+      case "cat":
+        return { x: 700, y: 145, w: 548, h: 385 };
+      case "small":
+        return { x: 24, y: 535, w: 260, h: 170 };
+      default:
+        return { x: 0, y: 0, w: W, h: H };
+    }
+  }
+
   resize = (): void => {
     if (!this.app || !this.host) return;
     const rect = this.host.getBoundingClientRect();
     const width = Math.max(1, Math.floor(rect.width));
     const height = Math.max(1, Math.floor(rect.height));
     this.app.renderer.resize(width, height);
-    const scale = Math.min(width / W, height / H);
+    const bounds = this.cameraBounds();
+    const scale = Math.min(width / bounds.w, height / bounds.h);
     this.world.scale.set(scale);
-    this.world.position.set((width - W * scale) / 2, (height - H * scale) / 2);
+    this.world.position.set(
+      (width - bounds.w * scale) / 2 - bounds.x * scale,
+      (height - bounds.h * scale) / 2 - bounds.y * scale
+    );
   };
 
   destroy(): void {
@@ -530,7 +559,11 @@ export class StageView {
     benchLabel.x = BENCH.x + 6;
     benchLabel.y = BENCH.y - 22;
     benchLabel.style.letterSpacing = 2;
-    this.layers.room.addChild(title, sub, dogs, cats, fosterLabel, benchLabel);
+    const smallLabel = this.label("SMALL ANIMALS", 8, C.inkSoft, "700");
+    smallLabel.x = SMALL.x;
+    smallLabel.y = SMALL.y - 24;
+    smallLabel.style.letterSpacing = 2;
+    this.layers.room.addChild(title, sub, dogs, cats, fosterLabel, benchLabel, smallLabel);
   }
 
   private drawNight() {
