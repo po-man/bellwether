@@ -151,3 +151,16 @@ describe("Bellwether domain", () => {
     expect(state.actionsLeft).toBe(0);
   });
 });
+
+describe("action effects", () => {
+  it("keeps the new-bio lift temporary", () => {
+    let state = createGame(31, scenario, calibration);
+    const target = active(state).find((a) => a.status === "kennel");
+    expect(target).toBeTruthy();
+    const before = target!.adoptionBoost;
+    state = reduce(state, { type: "refreshBio", id: target!.id }, ctx);
+    const after = state.animals.find((a) => a.id === target!.id);
+    expect(after?.bioDays).toBe(3);
+    expect(after?.adoptionBoost).toBe(before);
+  });
+});

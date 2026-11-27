@@ -404,7 +404,6 @@ export function reduce(state: GameState, intent: PlayerIntent, ctx: Context): Ga
       spend(next, 40);
       useAction(next);
       animal.bioDays = 3;
-      animal.adoptionBoost *= 1.1;
       animal.stress = Math.max(0, animal.stress - 3);
       log(next, `New photos and a better bio for ${animal.name}.`, "good");
       emit(next, { type: "action", animalId: animal.id });
@@ -494,7 +493,8 @@ function endDay(state: GameState, ctx: Context): GameState {
     if (animal.status !== "medical") {
       const walkIn =
         animal.status === "floor" ? 0.14 : animal.status === "foster" ? 0.09 : 0.04;
-      if (rng.chance(walkIn * animal.adoptionBoost)) {
+      const bioLift = animal.bioDays > 0 ? 1.15 : 1;
+      if (rng.chance(walkIn * animal.adoptionBoost * bioLift)) {
         applyOutcome(next, animal, "adopted");
         next.morale = Math.min(100, next.morale + 2);
         log(next, `A walk-in adoption: ${animal.name} went home.`, "good");
