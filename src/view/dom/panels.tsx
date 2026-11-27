@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import type { StageFocus } from "../api";
 import type {
   ActionId,
   ActionVM,
@@ -270,6 +271,12 @@ export function DetailPanel({
   onGlossary: () => void;
 }) {
   const a = vm.selected;
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    bodyRef.current?.scrollTo({ top: 0, behavior: "auto" });
+  }, [a?.id]);
+
   if (!a) {
     return (
       <section className="panel panel-detail">
@@ -319,7 +326,7 @@ export function DetailPanel({
         <h2>Record</h2>
         <span className="panel-count">{a.caseNo}</span>
       </div>
-      <div className="panel-body">
+      <div className="panel-body" ref={bodyRef}>
         <div className="detail-head">
           <AnimalAvatar animal={a} size={54} />
           <div className="detail-title">
@@ -373,12 +380,14 @@ export function DetailPanel({
         </div>
         {vm.actionsLeft === 0 && <p className="note-line">No staff actions left today. End the day, or keep talking to adopters.</p>}
 
-        <button type="button" className="case-link" onClick={onTruth}>
-          Case {a.caseNo} · {a.similar} similar {a.similar === 1 ? "record" : "records"}
-        </button>
-        <button type="button" className="action-glossary-link" onClick={onGlossary}>
-          What do these actions do?
-        </button>
+        <div className="record-links">
+          <button type="button" className="case-link" onClick={onTruth}>
+            Case {a.caseNo} · {a.similar} similar {a.similar === 1 ? "record" : "records"}
+          </button>
+          <button type="button" className="action-glossary-link" onClick={onGlossary}>
+            What do these actions do?
+          </button>
+        </div>
       </div>
     </section>
   );
@@ -476,6 +485,71 @@ export function WeekStrip({ vm }: { vm: GameViewModel }) {
         The Ledger runs the front page on Sunday. Until then, the notebook is the record.
       </p>
     </section>
+  );
+}
+
+const STAGE_VIEWS: Array<{ id: StageFocus; label: string }> = [
+  { id: "all", label: "All" },
+  { id: "dog", label: "Dogs" },
+  { id: "cat", label: "Cats" },
+  { id: "small", label: "Small" },
+];
+
+export function MobileStageBar({
+  vm,
+  focus,
+  onFocus,
+  collapsed,
+  onToggle,
+}: {
+  vm: GameViewModel;
+  focus: StageFocus;
+  onFocus: (focus: StageFocus) => void;
+  collapsed: boolean;
+  onToggle: () => void;
+}) {
+  const occupied = vm.kennels.filter((k) => k.animal).length;
+  const fosters = vm.fosters.filter((f) => f.animal).length;
+  return (
+    <div className="mobile-stage-bar">
+      <div className="mobile-stage-row">
+        <div className="stage-camera" role="group" aria-label="Stage view">
+          {STAGE_VIEWS.map((view) => (
+            <button
+              key={view.id}
+              type="button"
+              className={focus === view.id ? "is-active" : ""}
+              onClick={() => onFocus(view.id)}
+              aria-pressed={focus === view.id}
+            >
+              {view.label}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className="stage-map-toggle"
+          onClick={onToggle}
+          aria-expanded={!collapsed}
+        >
+          {collapsed ? "Show map" : "Hide map"}
+        </button>
+      </div>
+      <div className="mobile-stage-counts">
+        <span>
+          <strong>{occupied}</strong>/{vm.kennels.length} kennels
+        </span>
+        <span>
+          <strong>{fosters}</strong>/{vm.fosters.length} foster
+        </span>
+        <span>
+          <strong>{vm.overflow.length}</strong> corridor
+        </span>
+        <span>
+          <strong>{vm.morale}</strong> morale
+        </span>
+      </div>
+    </div>
   );
 }
 

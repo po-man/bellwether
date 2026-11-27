@@ -9,6 +9,7 @@ import {
   IntakePanel,
   LogPanel,
   MemoPanel,
+  MobileStageBar,
   StageFooter,
   WeekStrip,
 } from "./panels";
@@ -51,6 +52,7 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
   const [stageFocus, setStageFocus] = useState<StageFocus>(() =>
     typeof window !== "undefined" && window.matchMedia("(max-width: 760px)").matches ? "dog" : "all"
   );
+  const [stageCollapsed, setStageCollapsed] = useState(false);
   const isPhone = useMedia("(max-width: 760px)");
 
   useEffect(() => {
@@ -166,32 +168,20 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
           <AdopterPanel vm={vm} onMatch={setMatchAdopter} />
         </div>
 
-        <section className="col col-stage">
+        <section className={`col col-stage${isPhone && stageCollapsed ? " is-map-hidden" : ""}`}>
           <div className="stage-wrap">
             <Stage vm={vm} api={api} focus={stageFocus} />
             <div className="stage-grain" aria-hidden="true" />
             <div className="stage-vignette" aria-hidden="true" />
           </div>
           {isPhone && (
-            <div className="stage-camera" role="group" aria-label="Stage view">
-              {(["all", "dog", "cat", "small"] as const).map((focus) => (
-                <button
-                  key={focus}
-                  type="button"
-                  className={stageFocus === focus ? "is-active" : ""}
-                  onClick={() => setStageFocus(focus)}
-                  aria-pressed={stageFocus === focus}
-                >
-                  {focus === "all"
-                    ? "All"
-                    : focus === "dog"
-                      ? "Dogs"
-                      : focus === "cat"
-                        ? "Cats"
-                        : "Small"}
-                </button>
-              ))}
-            </div>
+            <MobileStageBar
+              vm={vm}
+              focus={stageFocus}
+              onFocus={setStageFocus}
+              collapsed={stageCollapsed}
+              onToggle={() => setStageCollapsed((current) => !current)}
+            />
           )}
           <StageFooter vm={vm} />
           <WeekStrip vm={vm} />
@@ -226,7 +216,7 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
         />
         <TabButton
           active={mobileTab === "care"}
-          count={vm.selected ? 1 : 0}
+          count={0}
           onClick={() => selectTab("care")}
           label="Care"
         />
