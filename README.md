@@ -6,7 +6,7 @@ A small paper-cut management game about the north wing of a fictional animal she
 
 The game is playable in 10–15 minutes. It is enjoyable first and informative second: the arithmetic behind the animals is estimated from **10,050 matched intake and outcome records** from a large no-kill shelter, but the game never leads with that. You find it in the case files, the night report, and the archive.
 
-![Bellwether: the north wing on a Tuesday](docs/screenshot.jpg)
+![Bellwether: the north wing on the first morning](docs/screenshot.jpg)
 
 ---
 
@@ -141,7 +141,7 @@ A real shelter takes in a median of 30 animals a day. The game runs **one wing**
 ## Design notes
 
 - **Paper-cut risograph:** layered paper shapes, halftone grain, letterpress labels, ledger lines. Palette: ink, paper, rust, sage, amber. The stage is SVG-like geometry drawn in Pixi, so it stays crisp and can be re-skinned.
-- **Responsive:** desktop three columns; tablet a full-width stage with tabbed panels; phone a single column with a bottom tab bar. The stage is 16:9; the lists are the reliable interaction on small screens.
+- **Responsive:** desktop three columns; tablet a full-width stage with tabbed panels; phone a sticky stage + footer with an `All / Dogs / Cats / Small` camera and a bottom tab bar. The lists remain the reliable place for names and actions.
 - **Enjoyable first:** no tutorial wall, no stat dump. Three numbers on the HUD, everything else diegetic. The first morning is playable immediately.
 - **The data reveal ladder:**
   1. Texture: case numbers, intake dates, `STRAY` stamps, found locations.
@@ -165,7 +165,8 @@ The domain suite covers:
 - a full seven-day autoplay without budget/loop breakage,
 - determinism of the full run,
 - species mismatch handling,
-- action gating when no staff actions remain.
+- action gating when no staff actions remain,
+- the temporary lifetime of the new-bio lift.
 
 The simulation is pure and headless; the tests do not mount Pixi or React.
 
@@ -181,7 +182,7 @@ If you add analytics, wire `application/ports.ts` rather than touching the view.
 
 ## Known limits / next steps
 
-- The stage is a single wide room, laid out for 10 dog / 12 cat / 2 small kennels. A different capacity needs a layout config in `StageView`. On phones it is a map; the lists are the reliable interaction. A mobile camera (Dogs / Cats / Foster tabs) would make the stage more usable.
+- The stage is a single wide room, laid out for 10 dog / 12 cat / 2 small kennels. A different capacity needs a layout config in `StageView`. On phones the sticky species camera makes each section readable; the foster room and full-room overview live under `All`. The lists remain the source of truth for names and actions.
 - No audio yet.
 - The adopter flow is one visit per person. A second "meet another animal" beat would soften the match failure rate.
 - The intake pool is spring-only. A seasonal scenario switch (kitten season vs winter) is a natural next scenario.
