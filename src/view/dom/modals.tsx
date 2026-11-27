@@ -582,3 +582,73 @@ export function AdopterChip({ adopter }: { adopter: AdopterVM }) {
     </span>
   );
 }
+
+const ACTION_GLOSSARY = [
+  {
+    title: "Adoption floor",
+    meta: "free · 0 AP",
+    body:
+      "Moves the animal from its kennel to the front room. Adopters and walk-in visitors are more likely to notice it. The kennel stays occupied, so this buys attention, not space.",
+  },
+  {
+    title: "Foster",
+    meta: "1 AP · free",
+    body:
+      "Sends the animal to a volunteer home. This frees a kennel, lowers stress and reduces crowding. The home must fit: a bottle-feeder for neonates, a dog home for dogs, a quiet room for cats and seniors.",
+  },
+  {
+    title: "Clinic",
+    meta: "1 AP · $120",
+    body:
+      "A medical check and a quiet run. The animal is off the front room for two days, then returns with a better chance of being chosen. Useful for the injured, the sick, and the overlooked.",
+  },
+  {
+    title: "Partner transfer",
+    meta: "1 AP · $75",
+    body:
+      "A partner rescue takes the animal today. It frees a kennel immediately and counts as a live outcome. It is the cleanest answer to a full corridor when adoption is not moving.",
+  },
+  {
+    title: "New bio",
+    meta: "1 AP · $40",
+    body:
+      "Better photos and a warmer write-up. Raises the animal's match chance for three days and lowers stress a little. The effect is temporary: the words have to be fresh.",
+  },
+  {
+    title: "Euthanise",
+    meta: "1 AP · morale −15",
+    body:
+      "Only available when the medical or behavioural case is beyond the shelter. It costs morale and appears in the weekly report. The game does not hide it, and it is not a space-management tool.",
+  },
+];
+
+export function ActionsModal({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <Modal open={open} onClose={onClose} className="modal-actions" labelledBy="actions-title">
+      <p className="eyebrow">Reference</p>
+      <h2 id="actions-title">What the actions do</h2>
+      <p className="match-note">
+        The short version lives under each button. This is the longer version, without the
+        numbers that belong in the archive.
+      </p>
+      <div className="action-glossary">
+        {ACTION_GLOSSARY.map((entry) => (
+          <article key={entry.title}>
+            <h3>{entry.title}</h3>
+            <span className="meta">{entry.meta}</span>
+            <p>{entry.body}</p>
+          </article>
+        ))}
+      </div>
+      <button type="button" className="primary-btn wide" onClick={onClose}>
+        Back to the record
+      </button>
+    </Modal>
+  );
+}

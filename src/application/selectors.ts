@@ -28,37 +28,37 @@ const ACTION_META: Record<
     label: "Adoption floor",
     cost: 0,
     ap: 0,
-    hint: "Free. Raises interest; does not free the kennel.",
+    hint: "Visible to adopters. The kennel stays occupied.",
   },
   foster: {
     label: "Foster",
     cost: 0,
     ap: 1,
-    hint: "Frees a kennel and lowers stress. Uses a foster slot.",
+    hint: "Frees a kennel. Lowers stress. Uses a foster home.",
   },
   medical: {
     label: "Clinic",
     cost: 120,
     ap: 1,
-    hint: "A check and a quiet run. Better odds afterwards.",
+    hint: "A check and a quiet run. Off the front room for two days.",
   },
   transfer: {
     label: "Partner transfer",
     cost: 75,
     ap: 1,
-    hint: "Moves the animal out today. Frees a kennel.",
+    hint: "Out today. Frees a kennel. The partner takes over.",
   },
   bio: {
     label: "New bio",
     cost: 40,
     ap: 1,
-    hint: "Fresh photos and a better write-up for three days.",
+    hint: "Better photos and words. Raises interest for a few days.",
   },
   euthanize: {
     label: "Euthanise",
     cost: 0,
     ap: 1,
-    hint: "A last resort. Costs morale, and the staff remember.",
+    hint: "Only when the medical or behavioural case is beyond us.",
   },
 };
 

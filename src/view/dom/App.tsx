@@ -13,6 +13,7 @@ import {
   WeekStrip,
 } from "./panels";
 import {
+  ActionsModal,
   ArchiveModal,
   ConfirmModal,
   FinalReportModal,
@@ -42,6 +43,7 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
   const [matchAdopter, setMatchAdopter] = useState<string | null>(null);
   const [fosterOpen, setFosterOpen] = useState(false);
   const [truthOpen, setTruthOpen] = useState(false);
+  const [glossaryOpen, setGlossaryOpen] = useState(false);
   const [confirmEuth, setConfirmEuth] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [confirmNew, setConfirmNew] = useState(false);
@@ -181,6 +183,7 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
             onFoster={() => setFosterOpen(true)}
             onTruth={() => setTruthOpen(true)}
             onArchive={() => setArchiveOpen(true)}
+            onGlossary={() => setGlossaryOpen(true)}
           />
           <LogPanel vm={vm} />
           <MemoPanel vm={vm} />
@@ -220,6 +223,7 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
       <IntroModal open={introOpen} vm={vm} onClose={beginWeek} />
       <HelpModal open={helpOpen} vm={vm} onClose={() => setHelpOpen(false)} />
       <ArchiveModal open={archiveOpen} vm={vm} onClose={() => setArchiveOpen(false)} />
+      <ActionsModal open={glossaryOpen} onClose={() => setGlossaryOpen(false)} />
       <MatchModal
         open={!!matchAdopter}
         vm={vm}

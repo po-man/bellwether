@@ -2218,3 +2218,70 @@ p {
   background: var(--ink);
   color: var(--paper);
 }
+
+.action-hint {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 1px;
+  font-size: 9px;
+  line-height: 1.25;
+  color: var(--ink-soft);
+}
+
+.action-btn.is-disabled .action-hint {
+  font-style: italic;
+}
+
+.action-glossary-link {
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 10px;
+  text-decoration: underline dotted;
+}
+
+.action-glossary-link:hover {
+  color: var(--rust);
+}
+
+.modal-actions {
+  width: min(680px, 100%);
+}
+
+.action-glossary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.action-glossary article {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.action-glossary h3 {
+  font-family: var(--serif);
+  font-size: 17px;
+  margin-bottom: 2px;
+}
+
+.action-glossary .meta {
+  display: block;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+
+.action-glossary p {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  margin: 0;
+}

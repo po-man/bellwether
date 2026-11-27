@@ -247,6 +247,9 @@ function ActionButton({
         {action.cost > 0 ? `$${action.cost}` : "free"}
         {action.ap > 0 ? ` · ${action.ap} AP` : ""}
       </span>
+      <span className="action-hint">
+        {action.disabled && action.reason ? action.reason : action.hint}
+      </span>
     </button>
   );
 }
@@ -257,12 +260,14 @@ export function DetailPanel({
   onFoster,
   onTruth,
   onArchive,
+  onGlossary,
 }: {
   vm: GameViewModel;
   onAction: (id: ActionId) => void;
   onFoster: () => void;
   onTruth: () => void;
   onArchive: () => void;
+  onGlossary: () => void;
 }) {
   const a = vm.selected;
   if (!a) {
@@ -298,6 +303,9 @@ export function DetailPanel({
             </div>
             <button type="button" className="ghost-btn wide" onClick={onArchive}>
               Open the archive
+            </button>
+            <button type="button" className="action-glossary-link" onClick={onGlossary}>
+              What do the actions do?
             </button>
           </div>
         </div>
@@ -367,6 +375,9 @@ export function DetailPanel({
 
         <button type="button" className="case-link" onClick={onTruth}>
           Case {a.caseNo} · {a.similar} similar {a.similar === 1 ? "record" : "records"}
+        </button>
+        <button type="button" className="action-glossary-link" onClick={onGlossary}>
+          What do these actions do?
         </button>
       </div>
     </section>
