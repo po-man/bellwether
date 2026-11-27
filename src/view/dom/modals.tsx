@@ -256,7 +256,6 @@ export function FinalReportModal({
             <div className="dateline">
               <span>Sunday edition</span>
               <span>Day {vm.maxDays} of {vm.maxDays}</span>
-              <span>Seed {vm.seed}</span>
             </div>
             <h2 id="final-title">{report.headline}</h2>
             <p className="final-deck">{report.deck}</p>

@@ -679,7 +679,7 @@ function buildFinalReport(state: GameState, ctx: Context): FinalReport {
     value == null
       ? "—"
       : value === 0
-        ? "same day"
+        ? "0 days (same day)"
         : `${value} ${value === 1 ? "day" : "days"}`;
   return {
     headline: "The week Bellwether had.",
@@ -691,7 +691,7 @@ function buildFinalReport(state: GameState, ctx: Context): FinalReport {
       { label: "Returned to owner", value: String(s.rto) },
       { label: "Euthanised", value: String(s.euthanized) },
       { label: "Welfare incidents", value: String(s.welfareIncidents) },
-      { label: "Median stay (moved out)", value: losText(ourLos) },
+      { label: "Median stay (left care)", value: losText(ourLos) },
       { label: "Budget left", value: `$${Math.round(state.budget)}` },
     ],
     comparisons: [
@@ -712,7 +712,7 @@ function buildFinalReport(state: GameState, ctx: Context): FinalReport {
       },
     ],
     caveat:
-      `A week starts with an empty wing. The real median here is for animals that left within seven days; the full 2024 median is ${cal.dogLos} days.`,
+      `A week starts with an empty wing. Same-day means the middle animal left on intake day. The real median here is for animals that left within seven days; the full 2024 median is ${cal.dogLos} days.`,
     sources: [
       { label: "Source", value: "Austin Animal Center, via data.austintexas.gov" },
       { label: "Window", value: ctx.calibration.meta.window },

@@ -206,6 +206,7 @@ export function toViewModel(state: GameState, cal: CalibrationData): GameViewMod
       transferred: state.stats.transferred,
       rto: state.stats.rto,
       euthanized: state.stats.euthanized,
+      died: state.stats.died,
       welfare: state.stats.welfareIncidents,
       movedOut: state.stats.adopted + state.stats.transferred + state.stats.rto,
     },

@@ -5,13 +5,25 @@ export const POSTER_HEIGHT = 1920;
 
 const PAPER = "#f3ebdd";
 const PAPER_2 = "#e9deca";
+const PAPER_3 = "#dccdb2";
 const INK = "#211d19";
 const INK_SOFT = "#4a4239";
 const RUST = "#c4552d";
+const SAGE = "#7c8b6f";
+const BLUE = "#5f7f8f";
+const GREY = "#8c8a82";
 const LINE = "rgba(33, 29, 25, 0.22)";
-
 const SERIF = "Iowan Old Style, Palatino, Georgia, serif";
 const SANS = "'Avenir Next', 'Segoe UI', sans-serif";
+
+const MOSAIC = [
+  { key: "adopted", label: "adopted", color: RUST },
+  { key: "transferred", label: "transferred", color: SAGE },
+  { key: "rto", label: "returned", color: BLUE },
+  { key: "euthanized", label: "euthanised", color: INK },
+  { key: "died", label: "died", color: GREY },
+  { key: "still", label: "still here", color: PAPER_3 },
+] as const;
 
 function wrap(
   ctx: CanvasRenderingContext2D,
@@ -37,10 +49,182 @@ function wrap(
   return y + lineHeight;
 }
 
-function label(ctx: CanvasRenderingContext2D, text: string, x: number, y: number) {
-  ctx.font = `600 15px ${SANS}`;
+function rule(ctx: CanvasRenderingContext2D, y: number, double = false) {
+  ctx.strokeStyle = LINE;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(64, y);
+  ctx.lineTo(POSTER_WIDTH - 64, y);
+  if (double) {
+    ctx.moveTo(64, y + 5);
+    ctx.lineTo(POSTER_WIDTH - 64, y + 5);
+  }
+  ctx.stroke();
+}
+
+function paw(ctx: CanvasRenderingContext2D, x: number, y: number, color: string) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.ellipse(x, y + 3, 4.5, 3.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x - 5, y - 2, 2.2, 0, Math.PI * 2);
+  ctx.arc(x, y - 4, 2.2, 0, Math.PI * 2);
+  ctx.arc(x + 5, y - 2, 2.2, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawCrest(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = PAPER_2;
+  ctx.strokeStyle = LINE;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(64, 40, 120, 84, 7);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = PAPER_3;
+  ctx.strokeStyle = INK_SOFT;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(72, 82);
+  ctx.lineTo(124, 56);
+  ctx.lineTo(176, 82);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = PAPER;
+  ctx.beginPath();
+  ctx.rect(78, 82, 92, 30);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = RUST;
+  ctx.beginPath();
+  ctx.rect(140, 92, 14, 20);
+  ctx.fill();
+
+  ctx.fillStyle = BLUE;
+  ctx.beginPath();
+  ctx.rect(90, 90, 16, 13);
+  ctx.fill();
+  ctx.strokeStyle = PAPER;
+  ctx.stroke();
+
   ctx.fillStyle = INK_SOFT;
-  ctx.fillText(text.toUpperCase(), x, y);
+  ctx.font = `700 9px ${SANS}`;
+  ctx.textAlign = "center";
+  ctx.fillText("NORTH WING", 124, 116);
+  ctx.textAlign = "left";
+
+
+}
+
+function drawMosaic(ctx: CanvasRenderingContext2D, vm: GameViewModel, top: number): number {
+  const intakes = Math.max(0, vm.totals.intakes);
+  const counts: Record<string, number> = {
+    adopted: vm.totals.adopted,
+    transferred: vm.totals.transferred,
+    rto: vm.totals.rto,
+    euthanized: vm.totals.euthanized,
+    died: vm.totals.died,
+    still: 0,
+  };
+  const placed =
+    counts.adopted + counts.transferred + counts.rto + counts.euthanized + counts.died;
+  counts.still = Math.max(0, intakes - placed);
+
+  const tiles: string[] = [];
+  for (const item of MOSAIC) {
+    for (let i = 0; i < counts[item.key]; i += 1) tiles.push(item.key);
+  }
+  while (tiles.length < intakes) tiles.push("still");
+
+  const cols = 12;
+  const tile = 54;
+  const gap = 6;
+  const gridW = cols * tile + (cols - 1) * gap;
+  const x0 = (POSTER_WIDTH - gridW) / 2;
+  const shown = Math.min(tiles.length, 48);
+  const rows = Math.max(1, Math.ceil(shown / cols));
+  for (let i = 0; i < shown; i += 1) {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const x = x0 + col * (tile + gap);
+    const y = top + row * (tile + gap);
+    const entry = MOSAIC.find((item) => item.key === tiles[i]) ?? MOSAIC[0];
+    ctx.fillStyle = entry.color;
+    ctx.beginPath();
+    ctx.roundRect(x, y, tile, tile, 7);
+    ctx.fill();
+    paw(
+      ctx,
+      x + tile / 2,
+      y + tile / 2,
+      entry.key === "still" ? INK_SOFT : "#fffaf0"
+    );
+  }
+
+  let legendY = top + rows * (tile + gap) + 30;
+  let legendX = 64;
+  ctx.font = `500 18px ${SANS}`;
+  for (const item of MOSAIC) {
+    const count = counts[item.key];
+    if (!count) continue;
+    ctx.fillStyle = item.color;
+    ctx.beginPath();
+    ctx.rect(legendX, legendY - 12, 12, 12);
+    ctx.fill();
+    ctx.fillStyle = INK_SOFT;
+    const text = `${item.label} ${count}`;
+    ctx.fillText(text, legendX + 18, legendY);
+    legendX += 18 + ctx.measureText(text).width + 24;
+    if (legendX > POSTER_WIDTH - 190) {
+      legendX = 64;
+      legendY += 22;
+    }
+  }
+
+  const extra = tiles.length - shown;
+  if (extra > 0) {
+    ctx.fillStyle = INK_SOFT;
+    ctx.font = `600 22px ${SANS}`;
+    ctx.textAlign = "right";
+    ctx.fillText(`+${extra} more`, POSTER_WIDTH - 64, legendY);
+    ctx.textAlign = "left";
+  }
+  return legendY + 36;
+}
+
+function drawWeekRibbon(ctx: CanvasRenderingContext2D, vm: GameViewModel, top: number): number {
+  const history = vm.history.slice(0, 7);
+  const width = 128;
+  const gap = 8;
+  const totalW = history.length * width + Math.max(0, history.length - 1) * gap;
+  const x0 = (POSTER_WIDTH - totalW) / 2;
+  const height = 58;
+
+  history.forEach((day, index) => {
+    const x = x0 + index * (width + gap);
+    const moved = day.adopted + day.transferred + day.rto;
+    ctx.fillStyle = index === history.length - 1 ? PAPER_2 : PAPER;
+    ctx.strokeStyle = LINE;
+    ctx.beginPath();
+    ctx.roundRect(x, top, width, height, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = INK_SOFT;
+    ctx.font = `700 13px ${SANS}`;
+    ctx.textAlign = "center";
+    ctx.fillText((vm.scenario.dayNames[index] ?? "").slice(0, 3).toUpperCase(), x + width / 2, top + 18);
+    ctx.fillStyle = INK;
+    ctx.font = `700 28px ${SERIF}`;
+    ctx.fillText(String(moved), x + width / 2, top + 44);
+    ctx.textAlign = "left";
+  });
+
+  return top + height + 34;
 }
 
 /**
@@ -56,139 +240,134 @@ export function drawReportPoster(ctx: CanvasRenderingContext2D, vm: GameViewMode
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
 
-  // Masthead.
-  ctx.fillStyle = INK;
-  ctx.font = `700 54px ${SERIF}`;
-  ctx.textAlign = "center";
-  ctx.fillText("THE BELLWETHER LEDGER", POSTER_WIDTH / 2, 104);
-  ctx.textAlign = "left";
+  drawCrest(ctx);
 
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(72, 126);
-  ctx.lineTo(POSTER_WIDTH - 72, 126);
-  ctx.moveTo(72, 132);
-  ctx.lineTo(POSTER_WIDTH - 72, 132);
-  ctx.stroke();
+  ctx.fillStyle = INK;
+  ctx.font = `700 46px ${SERIF}`;
+  ctx.textAlign = "center";
+  ctx.fillText("THE BELLWETHER LEDGER", POSTER_WIDTH / 2, 84);
+  ctx.textAlign = "left";
 
   ctx.fillStyle = INK_SOFT;
-  ctx.font = `500 17px ${SANS}`;
-  ctx.fillText(`WEEK ${vm.day} / ${vm.maxDays}  ·  ${vm.scenario.city.toUpperCase()}`, 72, 162);
+  ctx.font = `500 18px ${SANS}`;
+  ctx.fillText(`WEEK ${vm.day} / ${vm.maxDays}  ·  ${vm.scenario.city.toUpperCase()}`, 64, 160);
   ctx.textAlign = "right";
-  ctx.fillText(`SEED ${vm.seed}`, POSTER_WIDTH - 72, 162);
+  ctx.fillText("SUNDAY EDITION", POSTER_WIDTH - 64, 160);
   ctx.textAlign = "left";
+  rule(ctx, 176, true);
 
   // Headline and deck.
   ctx.fillStyle = INK;
-  ctx.font = `700 82px ${SERIF}`;
-  let y = wrap(ctx, report.headline, 72, 252, 936, 88);
+  ctx.font = `700 86px ${SERIF}`;
+  let y = wrap(ctx, report.headline, 64, 258, 952, 94);
 
   ctx.fillStyle = INK_SOFT;
-  ctx.font = `400 31px ${SERIF}`;
-  y = wrap(ctx, report.deck, 72, y + 16, 936, 40);
+  ctx.font = `400 34px ${SERIF}`;
+  y = wrap(ctx, report.deck, 64, y + 14, 952, 43);
+
+  // The week in animals.
+  ctx.fillStyle = RUST;
+  ctx.font = `700 21px ${SANS}`;
+  ctx.fillText(`THE WEEK IN ${vm.totals.intakes} ANIMALS`, 64, y + 50);
+  y = drawMosaic(ctx, vm, y + 72);
+
+  // Seven-day shape.
+  ctx.fillStyle = INK_SOFT;
+  ctx.font = `700 21px ${SANS}`;
+  ctx.fillText("THE SHAPE OF THE WEEK", 64, y);
+  y = drawWeekRibbon(ctx, vm, y + 18);
 
   // Stats.
-  ctx.strokeStyle = LINE;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(72, y + 18);
-  ctx.lineTo(POSTER_WIDTH - 72, y + 18);
-  ctx.stroke();
-
-  label(ctx, "Your week", 72, y + 62);
-  const statsTop = y + 92;
-  const colW = 432;
+  ctx.fillStyle = INK_SOFT;
+  ctx.font = `700 21px ${SANS}`;
+  ctx.fillText("YOUR WEEK", 64, y);
+  const statsTop = y + 30;
+  const colW = 436;
   report.lines.forEach((line, index) => {
     const col = index % 2;
     const row = Math.floor(index / 2);
-    const x = 72 + col * (colW + 48);
-    const rowY = statsTop + row * 70;
-    label(ctx, line.label, x, rowY);
+    const x = 64 + col * (colW + 48);
+    const rowY = statsTop + row * 68;
+    ctx.fillStyle = INK_SOFT;
+    ctx.font = `600 22px ${SANS}`;
+    ctx.fillText(line.label.toUpperCase(), x, rowY);
     ctx.fillStyle = INK;
-    ctx.font = `700 33px ${SERIF}`;
-    ctx.fillText(line.value, x, rowY + 36);
+    ctx.font = `700 46px ${SERIF}`;
+    ctx.fillText(line.value, x, rowY + 34);
   });
-
-  const statsBottom = statsTop + 4 * 70 - 10;
-  ctx.strokeStyle = LINE;
-  ctx.beginPath();
-  ctx.moveTo(72, statsBottom + 24);
-  ctx.lineTo(POSTER_WIDTH - 72, statsBottom + 24);
-  ctx.stroke();
+  const statsBottom = statsTop + 4 * 68 - 12;
+  rule(ctx, statsBottom + 18);
 
   // Comparisons.
-  const compareTop = statsBottom + 76;
-  label(ctx, "You / the 2024 records", 72, compareTop);
+  const compareTop = statsBottom + 60;
   ctx.fillStyle = INK_SOFT;
+  ctx.font = `700 21px ${SANS}`;
+  ctx.fillText("YOU / THE 2024 RECORDS", 64, compareTop);
   ctx.font = `600 14px ${SANS}`;
   ctx.textAlign = "right";
-  ctx.fillText("YOU", 706, compareTop);
-  ctx.fillText("2024", 932, compareTop);
+  ctx.fillText("YOU", 724, compareTop);
+  ctx.fillText("2024", 952, compareTop);
   ctx.textAlign = "left";
 
-  let rowY = compareTop + 48;
+  let rowY = compareTop + 38;
   for (const comparison of report.comparisons) {
     ctx.fillStyle = INK_SOFT;
-    ctx.font = `500 18px ${SERIF}`;
-    ctx.fillText(comparison.label, 72, rowY);
+    ctx.font = `500 22px ${SERIF}`;
+    ctx.fillText(comparison.label, 64, rowY);
     ctx.fillStyle = INK;
-    ctx.font = `700 29px ${SERIF}`;
+    ctx.font = `700 36px ${SERIF}`;
     ctx.textAlign = "right";
-    ctx.fillText(comparison.you, 706, rowY);
+    ctx.fillText(comparison.you, 724, rowY);
     ctx.fillStyle = INK_SOFT;
-    ctx.font = `500 26px ${SERIF}`;
-    ctx.fillText(comparison.real, 932, rowY);
+    ctx.font = `500 32px ${SERIF}`;
+    ctx.fillText(comparison.real, 952, rowY);
     ctx.textAlign = "left";
-    ctx.strokeStyle = LINE;
-    ctx.beginPath();
-    ctx.moveTo(72, rowY + 14);
-    ctx.lineTo(POSTER_WIDTH - 72, rowY + 14);
-    ctx.stroke();
-    rowY += 52;
+    rule(ctx, rowY + 14);
+    rowY += 48;
   }
 
-  // Sources and caveat.
-  const boxTop = rowY + 34;
-  const boxHeight = POSTER_HEIGHT - boxTop - 132;
+  // Sources, caveat and footer.
+  const boxTop = rowY + 28;
+  const boxHeight = POSTER_HEIGHT - boxTop - 104;
   ctx.fillStyle = PAPER_2;
   ctx.strokeStyle = LINE;
   ctx.beginPath();
-  ctx.roundRect(72, boxTop, POSTER_WIDTH - 144, boxHeight, 8);
+  ctx.roundRect(64, boxTop, POSTER_WIDTH - 128, boxHeight, 8);
   ctx.fill();
   ctx.stroke();
 
-  label(ctx, "The numbers behind the week", 96, boxTop + 38);
-  let sourceY = boxTop + 76;
+  ctx.fillStyle = INK_SOFT;
+  ctx.font = `700 17px ${SANS}`;
+  ctx.fillText("THE NUMBERS BEHIND THE WEEK", 88, boxTop + 32);
+  let sourceY = boxTop + 64;
   for (const source of report.sources) {
     ctx.fillStyle = INK_SOFT;
-    ctx.font = `600 14px ${SANS}`;
-    ctx.fillText(source.label.toUpperCase(), 96, sourceY);
+    ctx.font = `600 22px ${SANS}`;
+    ctx.fillText(source.label.toUpperCase(), 88, sourceY);
     ctx.fillStyle = INK;
-    ctx.font = `400 18px ${SERIF}`;
-    const next = wrap(ctx, source.value, 272, sourceY, 724, 22);
-    sourceY = Math.max(sourceY + 34, next + 10);
+    ctx.font = `400 26px ${SERIF}`;
+    const next = wrap(ctx, source.value, 270, sourceY, 700, 24);
+    sourceY = Math.max(sourceY + 30, next + 6);
   }
 
   ctx.fillStyle = INK_SOFT;
-  ctx.font = `italic 16px ${SERIF}`;
-  wrap(ctx, report.caveat, 96, Math.min(sourceY + 8, boxTop + boxHeight - 58), 840, 21);
+  ctx.font = `italic 22px ${SERIF}`;
+  wrap(ctx, report.caveat, 88, Math.min(sourceY + 4, boxTop + boxHeight - 52), 860, 23);
 
-  // Footer.
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(72, POSTER_HEIGHT - 92);
-  ctx.lineTo(POSTER_WIDTH - 72, POSTER_HEIGHT - 92);
+  ctx.moveTo(64, POSTER_HEIGHT - 84);
+  ctx.lineTo(POSTER_WIDTH - 64, POSTER_HEIGHT - 84);
   ctx.stroke();
   ctx.fillStyle = INK_SOFT;
   ctx.font = `500 16px ${SANS}`;
-  ctx.fillText("BELLWETHER · SEVEN DAYS", 72, POSTER_HEIGHT - 54);
+  ctx.fillText("BELLWETHER · SEVEN DAYS", 64, POSTER_HEIGHT - 48);
   ctx.textAlign = "right";
-  ctx.fillText("FICTIONAL CITY · REAL ARITHMETIC", POSTER_WIDTH - 72, POSTER_HEIGHT - 54);
+  ctx.fillText("FICTIONAL CITY · REAL ARITHMETIC", POSTER_WIDTH - 64, POSTER_HEIGHT - 48);
   ctx.textAlign = "left";
 
   // A small rust accent, like a stamp.
   ctx.fillStyle = RUST;
-  ctx.fillRect(72, 54, 8, 44);
+  ctx.fillRect(64, 48, 8, 44);
 }

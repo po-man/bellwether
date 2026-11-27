@@ -17,7 +17,7 @@ export function downloadFrontPage(vm: GameViewModel): void {
   drawReportPoster(ctx, vm);
 
   const link = document.createElement("a");
-  link.download = `bellwether-week-${vm.seed}.png`;
+  link.download = "bellwether-week.png";
   link.href = canvas.toDataURL("image/png");
   link.click();
 }

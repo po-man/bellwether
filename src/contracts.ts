@@ -210,7 +210,7 @@ export interface GameViewModel {
   morale: number;
   actionsLeft: number;
   actionsMax: number;
-  totals: { intakes: number; adopted: number; transferred: number; rto: number; euthanized: number; welfare: number; movedOut: number };
+  totals: { intakes: number; adopted: number; transferred: number; rto: number; euthanized: number; died: number; welfare: number; movedOut: number };
   kennels: KennelVM[];
   fosters: FosterVM[];
   overflow: AnimalVM[];
