@@ -1,0 +1,35 @@
+{
+  "id": "bellwether-spring",
+  "city": "Bellwether",
+  "shelter": "Bellwether Community Shelter",
+  "tagline": "Seven days. One shelter.",
+  "intro": "You have seven days, ten dog kennels, twelve cat kennels, and three foster homes. The city thinks of itself as kind. Prove it.",
+  "howTo": [
+    "Each morning brings new animals. The north wing takes them in.",
+    "You have two staff actions a day. Foster, clinic, transfer, or refresh a bio. Putting an animal on the adoption floor is free.",
+    "Adopters arrive with preferences. Match them well; a bad match walks out.",
+    "At the end of the week, the report will show what your choices added up to."
+  ],
+  "contentWarning": "This game includes animal euthanasia and shelter stress. It is a simulation.",
+  "days": 7,
+  "dayNames": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+  "dogKennels": 10,
+  "catKennels": 12,
+  "smallKennels": 2,
+  "fosterSlots": [
+    { "id": "foster-bottle", "kind": "bottle", "label": "Bottle-feeder" },
+    { "id": "foster-dog", "kind": "dog", "label": "Dog foster" },
+    { "id": "foster-quiet", "kind": "quiet", "label": "Quiet room" }
+  ],
+  "startBudget": 1600,
+  "dailyBurn": 80,
+  "actionsPerDay": 2,
+  "startMorale": 70,
+  "intake": [4, 6],
+  "adopters": [3, 5],
+  "season": "Spring",
+  "cta": {
+    "label": "Find a shelter near you",
+    "url": "https://www.google.com/search?q=animal+shelter+near+me"
+  }
+}

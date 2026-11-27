@@ -1,0 +1,265 @@
+import { useEffect, useState, useSyncExternalStore } from "react";
+import type { ActionId, GameViewModel } from "../../contracts";
+import type { GameApi, ViewStore } from "../api";
+import { Stage } from "./Stage";
+import {
+  AdopterPanel,
+  DetailPanel,
+  Header,
+  IntakePanel,
+  LogPanel,
+  MemoPanel,
+  StageFooter,
+  WeekStrip,
+} from "./panels";
+import {
+  ArchiveModal,
+  ConfirmModal,
+  FinalReportModal,
+  FosterModal,
+  HelpModal,
+  IntroModal,
+  MatchModal,
+  NightReportModal,
+  TruthModal,
+} from "./modals";
+
+type MobileTab = "intake" | "desk" | "care" | "log";
+
+const INTRO_KEY = "bellwether.intro.v1";
+
+export function App({ store, api }: { store: ViewStore; api: GameApi }) {
+  const vm = useSyncExternalStore(store.subscribe, store.getState, store.getState);
+  const [introOpen, setIntroOpen] = useState(() => {
+    try {
+      return !window.localStorage.getItem(INTRO_KEY);
+    } catch {
+      return true;
+    }
+  });
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  const [matchAdopter, setMatchAdopter] = useState<string | null>(null);
+  const [fosterOpen, setFosterOpen] = useState(false);
+  const [truthOpen, setTruthOpen] = useState(false);
+  const [confirmEuth, setConfirmEuth] = useState(false);
+  const [confirmEnd, setConfirmEnd] = useState(false);
+  const [confirmNew, setConfirmNew] = useState(false);
+  const [mobileTab, setMobileTab] = useState<MobileTab>("intake");
+
+  useEffect(() => {
+    if (vm.selected) setMobileTab("care");
+  }, [vm.selected?.id]);
+
+  useEffect(() => {
+    if (vm.phase === "report") {
+      setMatchAdopter(null);
+      setFosterOpen(false);
+      setTruthOpen(false);
+      setConfirmEuth(false);
+      setConfirmEnd(false);
+    }
+  }, [vm.phase]);
+
+  const select = (id: string) => api.dispatch({ type: "select", id });
+
+  const handleAction = (id: ActionId) => {
+    if (!vm.selected) return;
+    if (id === "foster") {
+      setFosterOpen(true);
+      return;
+    }
+    if (id === "euthanize") {
+      setConfirmEuth(true);
+      return;
+    }
+    if (id === "floor") api.dispatch({ type: "placeFloor", id: vm.selected.id });
+    if (id === "medical") api.dispatch({ type: "medical", id: vm.selected.id });
+    if (id === "transfer") api.dispatch({ type: "transfer", id: vm.selected.id });
+    if (id === "bio") api.dispatch({ type: "refreshBio", id: vm.selected.id });
+  };
+
+  const endDay = () => {
+    if (vm.actionsLeft > 0 || vm.adopters.length > 0) {
+      setConfirmEnd(true);
+    } else {
+      api.dispatch({ type: "endDay" });
+    }
+  };
+
+  const beginWeek = () => {
+    try {
+      window.localStorage.setItem(INTRO_KEY, "1");
+    } catch {
+      /* ignore */
+    }
+    setIntroOpen(false);
+  };
+
+  const newWeek = () => {
+    api.newGame();
+    setMobileTab("intake");
+  };
+
+  return (
+    <div className="app">
+      <div className="sr-only" aria-live="polite">
+        {vm.log[vm.log.length - 1]?.text ?? ""}
+      </div>
+      <Header
+        vm={vm}
+        onHelp={() => setHelpOpen(true)}
+        onArchive={() => setArchiveOpen(true)}
+        onNewWeek={() => setConfirmNew(true)}
+        onEndDay={endDay}
+      />
+
+      <main className="layout" data-tab={mobileTab}>
+        <div className="col col-left">
+          <IntakePanel vm={vm} onSelect={select} />
+          <AdopterPanel vm={vm} onMatch={setMatchAdopter} />
+        </div>
+
+        <section className="col col-stage">
+          <div className="stage-wrap">
+            <Stage vm={vm} api={api} />
+            <div className="stage-grain" aria-hidden="true" />
+            <div className="stage-vignette" aria-hidden="true" />
+          </div>
+          <StageFooter vm={vm} />
+          <WeekStrip vm={vm} />
+        </section>
+
+        <div className="col col-right">
+          <DetailPanel
+            vm={vm}
+            onAction={handleAction}
+            onFoster={() => setFosterOpen(true)}
+            onTruth={() => setTruthOpen(true)}
+            onArchive={() => setArchiveOpen(true)}
+          />
+          <LogPanel vm={vm} />
+          <MemoPanel vm={vm} />
+        </div>
+      </main>
+
+      <nav className="mobile-tabs" aria-label="Panels">
+        <TabButton
+          active={mobileTab === "intake"}
+          count={vm.newcomers.length}
+          onClick={() => setMobileTab("intake")}
+          label="Intake"
+        />
+        <TabButton
+          active={mobileTab === "desk"}
+          count={vm.adopters.length}
+          onClick={() => setMobileTab("desk")}
+          label="Desk"
+        />
+        <TabButton
+          active={mobileTab === "care"}
+          count={vm.selected ? 1 : 0}
+          onClick={() => setMobileTab("care")}
+          label="Care"
+        />
+        <TabButton
+          active={mobileTab === "log"}
+          count={0}
+          onClick={() => setMobileTab("log")}
+          label="Log"
+        />
+        <button type="button" className="mobile-end" onClick={endDay} disabled={vm.phase !== "day"}>
+          End day
+        </button>
+      </nav>
+
+      <IntroModal open={introOpen} vm={vm} onClose={beginWeek} />
+      <HelpModal open={helpOpen} vm={vm} onClose={() => setHelpOpen(false)} />
+      <ArchiveModal open={archiveOpen} vm={vm} onClose={() => setArchiveOpen(false)} />
+      <MatchModal
+        open={!!matchAdopter}
+        vm={vm}
+        adopterId={matchAdopter}
+        api={api}
+        onClose={() => setMatchAdopter(null)}
+      />
+      <FosterModal
+        open={fosterOpen}
+        vm={vm}
+        animal={vm.selected}
+        onChoose={(slotId) => {
+          if (!vm.selected) return;
+          api.dispatch({ type: "foster", id: vm.selected.id, slotId });
+          setFosterOpen(false);
+        }}
+        onClose={() => setFosterOpen(false)}
+      />
+      <TruthModal
+        open={truthOpen}
+        animal={vm.selected}
+        onClose={() => setTruthOpen(false)}
+        onArchive={() => {
+          setTruthOpen(false);
+          setArchiveOpen(true);
+        }}
+      />
+      <ConfirmModal
+        open={confirmEuth}
+        title={`Euthanise ${vm.selected?.name ?? "this animal"}?`}
+        body="This is permanent. It costs one staff action and 15 morale. The weekly report will include it."
+        confirmLabel="Euthanise"
+        tone="bad"
+        onConfirm={() => {
+          if (vm.selected) api.dispatch({ type: "euthanize", id: vm.selected.id });
+        }}
+        onClose={() => setConfirmEuth(false)}
+      />
+      <ConfirmModal
+        open={confirmEnd}
+        title="End the day?"
+        body={`${vm.actionsLeft} staff action${vm.actionsLeft === 1 ? "" : "s"} left and ${vm.adopters.length} adopter${vm.adopters.length === 1 ? "" : "s"} still at the desk. Overnight outcomes will resolve.`}
+        confirmLabel="End the day"
+        onConfirm={() => api.dispatch({ type: "endDay" })}
+        onClose={() => setConfirmEnd(false)}
+      />
+      <ConfirmModal
+        open={confirmNew}
+        title="Start a new week?"
+        body="The current save will be replaced. A new intake mix and a new adopter queue will be generated."
+        confirmLabel="New week"
+        onConfirm={newWeek}
+        onClose={() => setConfirmNew(false)}
+      />
+      <NightReportModal vm={vm} onNext={() => api.dispatch({ type: "nextDay" })} />
+      <FinalReportModal
+        vm={vm}
+        onArchive={() => setArchiveOpen(true)}
+        onNewWeek={() => setConfirmNew(true)}
+      />
+    </div>
+  );
+}
+
+function TabButton({
+  active,
+  count,
+  onClick,
+  label,
+}: {
+  active: boolean;
+  count: number;
+  onClick: () => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      className={`tab-btn${active ? " is-active" : ""}`}
+      onClick={onClick}
+      aria-current={active ? "page" : undefined}
+    >
+      {label}
+      {count > 0 && <span className="tab-count">{count}</span>}
+    </button>
+  );
+}

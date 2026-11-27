@@ -1,0 +1,470 @@
+import type {
+  ActionId,
+  ActionVM,
+  AdopterVM,
+  AnimalVM,
+  GameViewModel,
+  LogVM,
+} from "../../contracts";
+import {
+  AGE_LABEL,
+  BREED_LABEL,
+  CONDITION_LABEL,
+  INTAKE_LABEL,
+  SPECIES_LABEL,
+  initials,
+  stressWord,
+} from "../theme";
+import {
+  AnimalAvatar,
+  AnimalChip,
+  ConditionTag,
+  Meter,
+  SpeciesTag,
+  Tag,
+  statusTag,
+} from "./ui";
+
+export function Header({
+  vm,
+  onHelp,
+  onArchive,
+  onNewWeek,
+  onEndDay,
+}: {
+  vm: GameViewModel;
+  onHelp: () => void;
+  onArchive: () => void;
+  onNewWeek: () => void;
+  onEndDay: () => void;
+}) {
+  const dayName = vm.scenario.dayNames[(vm.day - 1) % vm.scenario.dayNames.length];
+  return (
+    <header className="topbar">
+      <div className="brand">
+        <span className="brand-mark">B</span>
+        <span className="brand-text">
+          <strong>BELLWETHER</strong>
+          <small>North Wing · Est. 1974</small>
+          <small className="brand-day">
+            {dayName} · Day {vm.day}/{vm.maxDays}
+          </small>
+        </span>
+      </div>
+      <div className="dayline">
+        <span className="dayname">{dayName}</span>
+        <span className="daycount">
+          Day {vm.day} of {vm.maxDays}
+        </span>
+      </div>
+      <div className="hud">
+        <div className="hud-item">
+          <span className="hud-label">Budget</span>
+          <strong className="hud-value">${vm.budget}</strong>
+        </div>
+        <div className="hud-item hud-morale">
+          <span className="hud-label">Morale</span>
+          <div className="hud-morale-row">
+            <Meter value={vm.morale} tone={vm.morale < 30 ? "bad" : "good"} />
+            <strong className="hud-value">{vm.morale}</strong>
+          </div>
+        </div>
+        <div className="hud-item">
+          <span className="hud-label">Actions</span>
+          <strong className="hud-value">
+            {vm.actionsLeft}/{vm.actionsMax}
+          </strong>
+        </div>
+        <div className="hud-buttons">
+          <button type="button" className="ghost-btn" onClick={onEndDay} disabled={vm.phase !== "day"}>
+            End day
+          </button>
+          <button type="button" className="icon-btn" onClick={onHelp} title="How to play">
+            ?
+          </button>
+          <button type="button" className="icon-btn" onClick={onArchive} title="The archive">
+            Archive
+          </button>
+          <button type="button" className="icon-btn" onClick={onNewWeek} title="Start a new week">
+            New week
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function residentsOf(vm: GameViewModel): AnimalVM[] {
+  const map = new Map<string, AnimalVM>();
+  for (const k of vm.kennels) if (k.animal) map.set(k.animal.id, k.animal);
+  for (const f of vm.fosters) if (f.animal) map.set(f.animal.id, f.animal);
+  for (const a of vm.overflow) map.set(a.id, a);
+  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export function IntakePanel({
+  vm,
+  onSelect,
+}: {
+  vm: GameViewModel;
+  onSelect: (id: string) => void;
+}) {
+  const residents = residentsOf(vm);
+  const newcomers = vm.newcomers;
+  return (
+    <section className="panel panel-intake">
+      <div className="panel-head">
+        <h2>Intake</h2>
+        <span className="panel-count">{newcomers.length} new</span>
+      </div>
+      <div className="panel-body">
+        {newcomers.length === 0 && (
+          <p className="empty-note">No new animals yet today. The corridor is quiet.</p>
+        )}
+        <div className="chip-list">
+          {newcomers.map((animal) => (
+            <AnimalChip
+              key={animal.id}
+              animal={animal}
+              selected={vm.selected?.id === animal.id}
+              onClick={() => onSelect(animal.id)}
+            />
+          ))}
+        </div>
+        <details className="residents" open={newcomers.length === 0}>
+          <summary>
+            All residents <span>{residents.length}</span>
+          </summary>
+          <div className="chip-list">
+            {residents.map((animal) => (
+              <AnimalChip
+                key={animal.id}
+                animal={animal}
+                compact
+                selected={vm.selected?.id === animal.id}
+                onClick={() => onSelect(animal.id)}
+              />
+            ))}
+          </div>
+        </details>
+      </div>
+    </section>
+  );
+}
+
+function preference(adopter: AdopterVM): string[] {
+  const out = [SPECIES_LABEL[adopter.species]];
+  out.push(adopter.age === "any" ? "any age" : AGE_LABEL[adopter.age].toLowerCase());
+  if (adopter.breed !== "any") out.push(BREED_LABEL[adopter.breed].toLowerCase());
+  if (adopter.color === "black") out.push("black coat");
+  return out;
+}
+
+export function AdopterPanel({
+  vm,
+  onMatch,
+}: {
+  vm: GameViewModel;
+  onMatch: (adopterId: string) => void;
+}) {
+  return (
+    <section className="panel panel-adopters">
+      <div className="panel-head">
+        <h2>At the desk</h2>
+        <span className="panel-count">{vm.adopters.length} waiting</span>
+      </div>
+      <div className="panel-body">
+        {vm.adopters.length === 0 && (
+          <p className="empty-note">No adopters right now. The front room is still.</p>
+        )}
+        <div className="adopter-list">
+          {vm.adopters.map((adopter) => (
+            <article key={adopter.id} className="adopter-card">
+              <div className="adopter-top">
+                <span className="adopter-initials">{initials(adopter.name)}</span>
+                <div>
+                  <strong>{adopter.name}</strong>
+                  <p className="adopter-quote">“{adopter.quote}”</p>
+                </div>
+              </div>
+              <div className="adopter-prefs">
+                {preference(adopter).map((p) => (
+                  <Tag key={p} tone="neutral">
+                    {p}
+                  </Tag>
+                ))}
+              </div>
+              <button type="button" className="primary-btn small" onClick={() => onMatch(adopter.id)}>
+                Find a match
+              </button>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ActionButton({
+  action,
+  onAction,
+}: {
+  action: ActionVM;
+  onAction: (id: ActionId) => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={`action-btn${action.disabled ? " is-disabled" : ""}${action.id === "euthanize" ? " is-danger" : ""}`}
+      onClick={() => !action.disabled && onAction(action.id)}
+      disabled={action.disabled}
+      title={action.reason ?? action.hint}
+    >
+      <span className="action-label">{action.label}</span>
+      <span className="action-meta">
+        {action.cost > 0 ? `$${action.cost}` : "free"}
+        {action.ap > 0 ? ` · ${action.ap} AP` : ""}
+      </span>
+    </button>
+  );
+}
+
+export function DetailPanel({
+  vm,
+  onAction,
+  onFoster,
+  onTruth,
+  onArchive,
+}: {
+  vm: GameViewModel;
+  onAction: (id: ActionId) => void;
+  onFoster: () => void;
+  onTruth: () => void;
+  onArchive: () => void;
+}) {
+  const a = vm.selected;
+  if (!a) {
+    return (
+      <section className="panel panel-detail">
+        <div className="panel-head">
+          <h2>The floor</h2>
+        </div>
+        <div className="panel-body">
+          <div className="empty-detail">
+            <p className="eyebrow">Nothing selected</p>
+            <p>
+              Tap an animal on the floor plan, or pick one from the intake list. The panel will
+              show its record and what you can do today.
+            </p>
+            <div className="shelter-glance">
+              <div>
+                <span>Kennels</span>
+                <strong>
+                  {vm.kennels.filter((k) => k.animal).length}/{vm.kennels.length}
+                </strong>
+              </div>
+              <div>
+                <span>Foster</span>
+                <strong>
+                  {vm.fosters.filter((f) => f.animal).length}/{vm.fosters.length}
+                </strong>
+              </div>
+              <div>
+                <span>Corridor</span>
+                <strong>{vm.overflow.length}</strong>
+              </div>
+            </div>
+            <button type="button" className="ghost-btn wide" onClick={onArchive}>
+              Open the archive
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="panel panel-detail">
+      <div className="panel-head">
+        <h2>Record</h2>
+        <span className="panel-count">{a.caseNo}</span>
+      </div>
+      <div className="panel-body">
+        <div className="detail-head">
+          <AnimalAvatar animal={a} size={54} />
+          <div className="detail-title">
+            <h3>{a.name}</h3>
+            <div className="tag-row">
+              <SpeciesTag animal={a} />
+              <Tag tone="neutral">{AGE_LABEL[a.age]}</Tag>
+              <ConditionTag animal={a} />
+              {statusTag(a)}
+            </div>
+          </div>
+        </div>
+        <p className="detail-story">{a.story}</p>
+        <dl className="detail-facts">
+          <div>
+            <dt>Breed</dt>
+            <dd>{a.breedLabel}</dd>
+          </div>
+          <div>
+            <dt>Colour</dt>
+            <dd>{a.colorLabel}</dd>
+          </div>
+          <div>
+            <dt>Intake</dt>
+            <dd>{INTAKE_LABEL[a.intake]}</dd>
+          </div>
+          <div>
+            <dt>Days here</dt>
+            <dd>{a.daysInShelter}</dd>
+          </div>
+        </dl>
+        <div className="stress-row">
+          <span>
+            Stress <strong>{stressWord(a.stress)}</strong>
+          </span>
+          <Meter value={a.stress} tone={a.stress > 70 ? "bad" : a.stress > 45 ? "info" : "good"} />
+        </div>
+        {a.condition !== "normal" && (
+          <p className="note-line">Condition: {CONDITION_LABEL[a.condition]}. A clinic visit may help.</p>
+        )}
+        {a.bioDays > 0 && <p className="note-line good">Fresh bio and photos for {a.bioDays} more day(s).</p>}
+
+        <div className="action-grid">
+          {vm.actions.map((action) => (
+            <ActionButton
+              key={action.id}
+              action={action}
+              onAction={(id) => (id === "foster" ? onFoster() : onAction(id))}
+            />
+          ))}
+        </div>
+        {vm.actionsLeft === 0 && <p className="note-line">No staff actions left today. End the day, or keep talking to adopters.</p>}
+
+        <button type="button" className="case-link" onClick={onTruth}>
+          Case {a.caseNo} · {a.similar} similar {a.similar === 1 ? "record" : "records"}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+export function LogPanel({ vm }: { vm: GameViewModel }) {
+  return (
+    <section className="panel panel-log">
+      <div className="panel-head">
+        <h2>Notebook</h2>
+        <span className="panel-count">{vm.log.length}</span>
+      </div>
+      <div className="panel-body">
+        <ul className="log-list">
+          {[...vm.log].reverse().map((entry: LogVM) => (
+            <li key={entry.id} className={`log-${entry.tone}`}>
+              <span className="log-day">{entry.day}</span>
+              <span>{entry.text}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+const MEMOS = [
+  "The Ledger wants a number by Sunday. Keep the corridor clear and the front room honest.",
+  "The bottle-feeder is worth more than the kennel. Remember that when the kittens come.",
+  "A bad match costs a day. A good one frees a kennel for a week.",
+  "The council asked how many animals we moved. I told them to read the report.",
+  "If the pit-type dogs are still here on Friday, we call the partner. Not before.",
+  "One more day. Then the Ledger runs the front page.",
+  "Write it down. All of it.",
+];
+
+export function MemoPanel({ vm }: { vm: GameViewModel }) {
+  const memo = MEMOS[Math.min(MEMOS.length - 1, vm.day - 1)];
+  return (
+    <section className="panel panel-memo">
+      <div className="panel-head">
+        <h2>Memo</h2>
+        <span className="panel-count">R. Okonkwo</span>
+      </div>
+      <div className="panel-body">
+        <p className="memo-quote">“{memo}”</p>
+        <p className="memo-sign">— shelter manager, north wing</p>
+      </div>
+    </section>
+  );
+}
+
+export function WeekStrip({ vm }: { vm: GameViewModel }) {
+  return (
+    <section className="week-strip">
+      <div className="week-strip-head">
+        <h2>This week</h2>
+        <span>
+          {vm.day} / {vm.maxDays}
+        </span>
+      </div>
+      <ol className="week-days">
+        {vm.scenario.dayNames.map((name, i) => {
+          const day = i + 1;
+          const summary = vm.history.find((h) => h.day === day);
+          const isToday = day === vm.day && vm.phase !== "report";
+          const moved = summary ? summary.adopted + summary.transferred + summary.rto : 0;
+          return (
+            <li
+              key={name}
+              className={`${isToday ? "is-today" : ""}${summary ? " is-done" : ""}${day > vm.day ? " is-future" : ""}`}
+            >
+              <span className="week-day-name">{name.slice(0, 3)}</span>
+              <span className="week-day-dot">{summary ? moved : isToday ? "·" : ""}</span>
+              <span className="week-day-sub">{summary ? `${summary.intakes} in` : ""}</span>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="week-totals">
+        <div>
+          <span>Moved out</span>
+          <strong>{vm.totals.movedOut}</strong>
+        </div>
+        <div>
+          <span>Euthanised</span>
+          <strong>{vm.totals.euthanized}</strong>
+        </div>
+        <div>
+          <span>Welfare</span>
+          <strong>{vm.totals.welfare}</strong>
+        </div>
+      </div>
+      <p className="week-note">
+        The Ledger runs the front page on Sunday. Until then, the notebook is the record.
+      </p>
+    </section>
+  );
+}
+
+export function StageFooter({ vm }: { vm: GameViewModel }) {
+  const occupied = vm.kennels.filter((k) => k.animal).length;
+  const fosters = vm.fosters.filter((f) => f.animal).length;
+  const density = vm.kennels.length ? Math.round((occupied / vm.kennels.length) * 100) : 0;
+  return (
+    <div className="stage-footer">
+      <span>
+        <strong>{occupied}</strong>/{vm.kennels.length} kennels · {density}% full
+      </span>
+      <span>
+        <strong>{fosters}</strong>/{vm.fosters.length} foster homes
+      </span>
+      <span className={vm.overflow.length ? "bad" : ""}>
+        <strong>{vm.overflow.length}</strong> in the corridor
+      </span>
+      <span className={vm.morale < 30 ? "bad" : ""}>
+        <strong>{vm.morale}</strong> morale
+      </span>
+      <span className="stage-hint">Tap an animal to open its record.</span>
+    </div>
+  );
+}
