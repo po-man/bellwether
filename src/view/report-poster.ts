@@ -383,25 +383,25 @@ export function drawReportPoster(ctx: CanvasRenderingContext2D, vm: GameViewMode
 
   // The dateline row is deliberately gone: the masthead, crest and QR carry
   // the top of the page, and the headline gets the space instead.
-  rule(ctx, 164);
+  rule(ctx, 174);
 
   // Headline: shrink it until it holds on one line.
   const headlineSize = fitHeadline(ctx, report.headline, 952);
   ctx.fillStyle = INK;
   ctx.font = `700 ${headlineSize}px ${SERIF}`;
-  ctx.fillText(report.headline, 64, 230);
+  ctx.fillText(report.headline, 64, 250);
 
   ctx.fillStyle = INK_SOFT;
   ctx.font = `400 34px ${SERIF}`;
-  let y = wrap(ctx, report.deck, 64, 286, 952, 44);
+  let y = wrap(ctx, report.deck, 64, 306, 952, 44);
 
   // The week in animals.
   ctx.fillStyle = RUST;
   ctx.font = `700 21px ${SANS}`;
   ctx.textAlign = "center";
-  ctx.fillText(`THE WEEK IN ${vm.totals.intakes} ANIMALS`, POSTER_WIDTH / 2, y + 50);
+  ctx.fillText(`THE WEEK IN ${vm.totals.intakes} ANIMALS`, POSTER_WIDTH / 2, y + 30);
   ctx.textAlign = "left";
-  const mosaic = drawMosaic(ctx, vm, y + 72);
+  const mosaic = drawMosaic(ctx, vm, y + 50);
   y = mosaic.bottom;
 
   // Seven-day shape, matched to the mosaic width.
@@ -418,7 +418,7 @@ export function drawReportPoster(ctx: CanvasRenderingContext2D, vm: GameViewMode
   ctx.fillText("YOUR WEEK", 64, y);
   const statsTop = y + 36;
   const colW = 436;
-  const rowStep = 68;
+  const rowStep = 72;
   report.lines.forEach((line, index) => {
     const col = index % 2;
     const row = Math.floor(index / 2);
@@ -467,9 +467,9 @@ export function drawReportPoster(ctx: CanvasRenderingContext2D, vm: GameViewMode
   // keeps only the QR and a quiet footer.
   ctx.fillStyle = INK_SOFT;
   ctx.font = `500 16px ${SANS}`;
-  ctx.fillText("BELLWETHER · SEVEN DAYS", 64, POSTER_HEIGHT - 16);
+  ctx.fillText("BELLWETHER · SEVEN DAYS", 64, POSTER_HEIGHT - 32);
   ctx.textAlign = "right";
-  ctx.fillText("FICTIONAL CITY · REAL ARITHMETIC", POSTER_WIDTH - 64, POSTER_HEIGHT - 16);
+  ctx.fillText("FICTIONAL CITY · REAL ARITHMETIC", POSTER_WIDTH - 64, POSTER_HEIGHT - 32);
   ctx.textAlign = "left";
 
   // A small rust accent, like a stamp.
