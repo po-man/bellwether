@@ -1307,7 +1307,7 @@ p {
 
 .compare-row {
   display: grid;
-  grid-template-columns: 1fr 72px 60px;
+  grid-template-columns: minmax(0, 1fr) max-content 60px;
   gap: 6px;
   align-items: baseline;
   border-bottom: 1px solid var(--line);
@@ -1549,21 +1549,33 @@ p {
 }
 
 .match-result {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 12px;
-  align-items: flex-start;
+  align-items: start;
   padding: 14px;
   border: 1px solid var(--line);
   background: var(--paper-2);
   margin-top: 12px;
 }
 
+.match-result-copy {
+  min-width: 0;
+}
+
+.match-continue {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin-top: 8px;
+  text-align: center;
+}
+
 .match-result.is-good {
-  border-left: 4px solid var(--green);
+  box-shadow: inset 4px 0 0 var(--green);
 }
 
 .match-result.is-bad {
-  border-left: 4px solid var(--red);
+  box-shadow: inset 4px 0 0 var(--red);
 }
 
 .match-result h3 {
@@ -2377,6 +2389,7 @@ p {
 .mobile-stage-counts {
   display: grid;
   flex: 0 0 auto;
+  margin-left: auto;
   grid-template-columns: repeat(4, auto);
   gap: 8px;
   align-items: end;

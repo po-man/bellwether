@@ -474,13 +474,13 @@ export function MatchModal({
           {result ? (
             <div className={`match-result ${result.success ? "is-good" : "is-bad"}`}>
               <AnimalAvatar animal={result.animal} size={46} />
-              <div>
+              <div className="match-result-copy">
                 <h3>{result.success ? "It worked." : "It wasn't the match."}</h3>
                 <p>{result.text}</p>
-                <button type="button" className="primary-btn" onClick={onClose}>
-                  Continue
-                </button>
               </div>
+              <button type="button" className="primary-btn match-continue" onClick={onClose}>
+                Continue
+              </button>
             </div>
           ) : (
             <>
