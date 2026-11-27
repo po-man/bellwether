@@ -127,6 +127,7 @@ export class PaperAnimal extends Container {
     if (this.species === "dog") {
       shadow.ellipse(0, 24, 29, 6).fill(0x000000);
       g.roundRect(-26, -2, 48, 23, 10).fill(this.coat);
+      if (this.coat === 0xb98a5e) g.ellipse(-8, 3, 11, 7).fill(light);
       g.ellipse(-2, 15, 20, 7).fill(light);
       // legs
       g.roundRect(-21, 16, 6, 12, 3).fill(dark);
@@ -150,6 +151,7 @@ export class PaperAnimal extends Container {
     } else if (this.species === "cat") {
       shadow.ellipse(0, 20, 22, 5).fill(0x000000);
       g.roundRect(-17, -2, 34, 21, 10).fill(this.coat);
+      if (this.coat === 0xb98a5e) g.ellipse(-8, 2, 10, 6).fill(light);
       g.ellipse(0, 13, 15, 6).fill(light);
       g.roundRect(-13, 15, 5, 10, 2).fill(dark);
       g.roundRect(1, 15, 5, 10, 2).fill(dark);
@@ -183,12 +185,6 @@ export class PaperAnimal extends Container {
       g.poly([-15, 2, -25, -4, -18, 9]).fill(dark);
       g.moveTo(-2, 12).lineTo(-4, 18).stroke({ width: 2, color: dark });
       g.moveTo(4, 12).lineTo(5, 18).stroke({ width: 2, color: dark });
-    }
-
-    // Multi-colour patch, drawn as a second paper layer.
-    if (this.coat === 0xb98a5e) {
-      g.ellipse(-7, 0, 11, 8).fill(0xf1e7d4);
-      g.ellipse(20, -15, 6, 5).fill(0xf1e7d4);
     }
 
     this.bob.addChild(g);
