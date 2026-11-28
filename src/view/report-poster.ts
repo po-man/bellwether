@@ -374,7 +374,7 @@ export function drawReportPoster(
   ctx.fillStyle = INK;
   ctx.font = `700 46px ${SERIF}`;
   ctx.textAlign = "center";
-  ctx.fillText(t("poster.masthead"), POSTER_WIDTH / 2, 84);
+  ctx.fillText(t("poster.masthead"), POSTER_WIDTH / 2, 110);
   ctx.textAlign = "left";
 
   // The QR lives in the empty top-right corner, so the poster can be shorter
@@ -395,11 +395,13 @@ export function drawReportPoster(
   const headlineSize = fitHeadline(ctx, report.headline, 952);
   ctx.fillStyle = INK;
   ctx.font = `700 ${headlineSize}px ${SERIF}`;
-  ctx.fillText(report.headline, 64, 250);
+  ctx.textAlign = "center";
+  ctx.fillText(report.headline, POSTER_WIDTH / 2, 250);
 
   ctx.fillStyle = INK_SOFT;
   ctx.font = `400 34px ${SERIF}`;
-  let y = wrap(ctx, report.deck, 64, 306, 952, 44);
+  ctx.textAlign = "center";
+  let y = wrap(ctx, report.deck, POSTER_WIDTH / 2, 306, 952, 44);
 
   // The week in animals.
   ctx.fillStyle = RUST;
@@ -473,10 +475,12 @@ export function drawReportPoster(
   // keeps only the QR and a quiet footer.
   ctx.fillStyle = INK_SOFT;
   ctx.font = `500 16px ${SANS}`;
+  ctx.textAlign = "left";
   ctx.fillText(t("poster.footerLeft"), 64, POSTER_HEIGHT - 32);
   ctx.textAlign = "right";
   ctx.fillText(t("poster.footerRight"), POSTER_WIDTH - 64, POSTER_HEIGHT - 32);
-  ctx.textAlign = "left";
+  ctx.textAlign = "center";
+  ctx.fillText(GAME_URL, POSTER_WIDTH / 2, POSTER_HEIGHT - 32);
 
   // A small rust accent, like a stamp.
   ctx.fillStyle = RUST;

@@ -781,7 +781,7 @@ export const zhHK: Record<MessageKey, string> = {
     "貝爾韋瑟是虛構的。機率不是。遊戲中的每隻動物都是複合角色；數據檔案載有真實的總計。",
   "final.backWeek": "返回這一週",
 
-  "archive.eyebrow": "算術",
+  "archive.eyebrow": "遊戲算法",
   "archive.title": "數據檔案",
   "archive.lead":
     "貝爾韋瑟是虛構城市。這間收容所的機率是根據真實的接收及結果紀錄估算。這是頭版背後的故事。",
@@ -883,9 +883,9 @@ export const zhHK: Record<MessageKey, string> = {
     "2024 年，比特類型犬的逗留中位數為 13.9 日；其他狗狗為 8.8 日。",
   "report.realNote.5": "真實數據中，主人棄養動物的領養率為 76.5%；流浪動物為 60.8%。",
 
-  "report.final.headline": "貝爾韋瑟這一週。",
+  "report.final.headline": "貝爾韋瑟這一週",
   "report.final.deck":
-    "北翼的 {intakes} 隻動物中，有 {moved} 隻離開。牠們背後的算術不是虛構。",
+    "北翼的 {intakes} 隻動物中，有 {moved} 隻離開。牠們背後的數據不是虛構。",
   "report.final.intakes": "接收",
   "report.final.adopted": "已領養",
   "report.final.transferred": "已轉介",
@@ -912,7 +912,7 @@ export const zhHK: Record<MessageKey, string> = {
   "report.source.matchedValue": "{n} 筆（{pct}%）",
   "report.source.methodValue": "經驗存活模型，並非對任何真實收容所的預測。",
 
-  "poster.masthead": "貝爾韋瑟日報",
+  "poster.masthead": "THE BELLWETHER LEDGER",
   "poster.aria": "貝爾韋瑟每週報告圖片",
   "poster.weekIn": "這一週的 {n} 隻動物",
   "poster.shape": "這一週的狀況",
