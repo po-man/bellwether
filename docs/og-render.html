@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      html, body {
+        width: 1200px;
+        height: 630px;
+        margin: 0;
+        overflow: hidden;
+        background: #f3ebdd;
+      }
+
+      #bg, #stage {
+        position: absolute;
+        inset: 0;
+        width: 1200px;
+        height: 630px;
+      }
+
+      #stage canvas {
+        display: block;
+        width: 1200px;
+        height: 630px;
+      }
+    </style>
+  </head>
+  <body>
+    <img id="bg" src="./og-image.svg" width="1200" height="630" alt="" />
+    <div id="stage"></div>
+    <script type="module">
+      import { Application } from "pixi.js";
+      import { PaperAnimal } from "../src/view/stage/PaperAnimal.ts";
+      import { COAT } from "../src/view/theme.ts";
+
+      const app = new Application();
+      await app.init({
+        width: 1200,
+        height: 630,
+        backgroundAlpha: 0,
+        antialias: true,
+        autoDensity: true,
+        resolution: 2,
+      });
+      document.getElementById("stage").appendChild(app.canvas);
+
+      const cat = new PaperAnimal("cat", COAT.black, "young", "normal");
+      cat.nameText.visible = false;
+      cat.scale.set(3.7);
+      cat.position.set(1000, 462);
+
+      const dog = new PaperAnimal("dog", COAT.brown, "adult", "normal");
+      dog.nameText.visible = false;
+      dog.scale.set(3.9);
+      dog.position.set(805, 439);
+
+      app.stage.addChild(cat, dog);
+
+      await document.fonts.ready;
+      await document.getElementById("bg").decode();
+      app.renderer.render(app.stage);
+      window.__ready = true;
+    </script>
+  </body>
+</html>
