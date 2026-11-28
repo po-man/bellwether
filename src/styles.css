@@ -2561,6 +2561,7 @@ p {
 html,
 body {
   touch-action: pan-x pan-y;
+  overscroll-behavior-y: contain;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
