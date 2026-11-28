@@ -2459,16 +2459,21 @@ p {
 }
 
 .mobile-stage-bar .stage-camera {
-  flex: 0 0 auto;
+  flex: 0 1 50%;
+  min-width: 0;
   justify-content: flex-start;
   padding: 0;
   gap: 2px;
 }
 
 .mobile-stage-bar .stage-camera button {
-  min-height: 26px;
-  padding: 3px 5px;
-  font-size: 8px;
+  flex: 1 1 0;
+  min-width: 34px;
+  max-width: 12vw;
+  min-height: 32px;
+  padding: 4px 3px;
+  font-size: 9px;
+  white-space: nowrap;
 }
 
 .mobile-stage-counts {
@@ -2591,5 +2596,16 @@ select,
 @media (max-width: 380px) {
   .hud-buttons .lang-switch {
     display: none;
+  }
+}
+
+@media (max-width: 340px) {
+  .mobile-stage-bar .stage-camera button {
+    min-width: 32px;
+    padding: 4px 2px;
+  }
+
+  .mobile-stage-counts {
+    gap: 5px;
   }
 }
