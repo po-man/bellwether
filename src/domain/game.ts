@@ -117,7 +117,6 @@ function log(
     message: { key, params },
     tone,
   });
-  if (state.log.length > 60) state.log.splice(0, state.log.length - 60);
 }
 
 function emit(state: GameState, event: GameState["events"][number]) {

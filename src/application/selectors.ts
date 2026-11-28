@@ -259,7 +259,7 @@ export function toViewModel(
     animalId: "animalId" in e ? e.animalId : undefined,
   }));
 
-  const log: LogVM[] = state.log.slice(-10).map((l) => ({
+  const log: LogVM[] = state.log.map((l) => ({
     id: l.id,
     day: l.day,
     text: localizeLogMessage(l.message, locale),

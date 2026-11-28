@@ -16,6 +16,7 @@ const SAGE = "#7c8b6f";
 const BLUE = "#5f7f8f";
 const GREY = "#8c8a82";
 const LINE = "rgba(33, 29, 25, 0.22)";
+const BORDER = "rgba(33, 29, 25, 0.32)";
 const SERIF = "Iowan Old Style, Palatino, Georgia, \"Noto Serif TC\", \"Songti TC\", \"PingFang HK\", serif";
 const SANS = "'Avenir Next', 'Segoe UI', \"PingFang HK\", \"Noto Sans TC\", sans-serif";
 
