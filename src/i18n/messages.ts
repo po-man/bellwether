@@ -511,7 +511,7 @@ export const zhHK: Record<MessageKey, string> = {
   "meta.ogTitle": "Bellwether — 收容所的七天工作",
   "meta.ogDescription": "經營動物收容所一週。一個結合真實數據的小遊戲。",
   "share.title": "貝爾韋瑟 — 收容所的七天工作",
-  "share.text": "我玩了《貝爾韋瑟收容所》。在這裡玩：{url}",
+  "share.text": "我在《貝爾韋瑟收容所》工作了七天。你也來試試：{url}",
 
   "brand.name": "BELLWETHER",
   "brand.sub": "北翼 · 1974 年成立",
