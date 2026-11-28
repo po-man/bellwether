@@ -461,4 +461,8 @@ export function drawReportPoster(
 
   ctx.fillStyle = RUST;
   ctx.fillRect(64, 48, 8, 44);
+
+  ctx.strokeStyle = BORDER;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(2, 2, POSTER_WIDTH - 4, POSTER_HEIGHT - 4);
 }
