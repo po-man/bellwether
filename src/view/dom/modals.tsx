@@ -471,7 +471,6 @@ export function MatchModal({
   useEffect(() => {
     setResult(null);
     setSnapshot(vm.adopters.find((a) => a.id === adopterId) ?? null);
-    // The adopter is removed after a match; the snapshot keeps the result visible.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adopterId]);
 

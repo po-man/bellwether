@@ -84,7 +84,6 @@ export function detectLocale(): Locale {
       const stored = window.localStorage.getItem(LOCALE_KEY);
       if (stored) return normalizeLocale(stored);
     } catch {
-      /* storage may be unavailable */
     }
     const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
     const chinese = languages.find((language) => language.toLowerCase().startsWith("zh"));
@@ -98,7 +97,6 @@ export function saveLocale(locale: Locale): void {
   try {
     window.localStorage.setItem(LOCALE_KEY, locale);
   } catch {
-    /* storage may be unavailable */
   }
 }
 

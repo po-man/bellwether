@@ -24,21 +24,18 @@ export const browserStorage: StoragePort = {
     try {
       window.localStorage.setItem(key, value);
     } catch {
-      /* storage may be unavailable in private mode */
     }
   },
   remove(key) {
     try {
       window.localStorage.removeItem(key);
     } catch {
-      /* ignore */
     }
   },
 };
 
 export const noopAnalytics: AnalyticsPort = {
   event() {
-    /* wired to GoatCounter later */
   },
 };
 

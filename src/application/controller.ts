@@ -42,10 +42,6 @@ export interface GameControllerOptions {
   clock?: ClockPort;
 }
 
-/**
- * The application layer. Owns the domain state, translates intents, persists,
- * and publishes a view model. The view never touches GameState.
- */
 export class GameController {
   readonly store: Store<GameViewModel>;
   private state: GameState;
@@ -64,9 +60,6 @@ export class GameController {
     this.clock = options.clock ?? browserClock;
     this.locale = detectLocale();
 
-    // An explicit ?seed= is a deliberate request to start that week. It must
-    // win over localStorage, otherwise sharing a seed link does nothing when
-    // the browser already has a save.
     const explicitSeed = options.seed;
     const restored = explicitSeed === undefined ? this.load() : null;
     if (explicitSeed !== undefined) this.storage.remove(SAVE_KEY);
@@ -159,7 +152,6 @@ export class GameController {
     try {
       this.storage.set(SAVE_KEY, JSON.stringify(envelope));
     } catch {
-      /* quota */
     }
   }
 
@@ -178,13 +170,10 @@ export class GameController {
       if (!Array.isArray(parsed.state.history)) return null;
       if (!parsed.state.scenario) return null;
       if (!Number.isFinite(parsed.state.scenario.corridorCapacity)) {
-        // Older v2 saves predate the corridor capacity field.
         parsed.state.scenario.corridorCapacity = this.scenario.corridorCapacity;
       }
       if (parsed.state.revision < 1) return null;
       if (!parsed.state.runId) {
-        // v3 saves predate run-scoped log ids. Keep the progress and rewrite
-        // the ids so a new week cannot collide with the old Notebook rows.
         const runId = createRunId(parsed.state.seed);
         parsed.state.runId = runId;
         parsed.state.log = parsed.state.log.map((entry, index) => ({

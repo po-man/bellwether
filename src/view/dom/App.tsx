@@ -63,7 +63,6 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
   }, [vm.selected?.id]);
 
   useEffect(() => {
-    // A new run must not inherit any transient UI from the previous week.
     setMatchAdopter(null);
     setFosterOpen(false);
     setTruthOpen(false);
@@ -73,8 +72,6 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
     setConfirmNew(false);
     setMobileTab("intake");
 
-    // The old page may have been scrolled near the bottom. Wait for the new
-    // stage height and layout to settle before restoring the page to the top.
     let inner = 0;
     const outer = requestAnimationFrame(() => {
       inner = requestAnimationFrame(() => {
@@ -121,8 +118,6 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
 
   useEffect(() => {
     if (!isPhone) return;
-    // The app shell remounts on a new run, so re-observe the new stage element
-    // and re-measure --stage-h instead of leaving the previous value behind.
     const el = stageColumnRef.current;
     if (!el) return;
     const setHeight = () => {
@@ -162,7 +157,6 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
     const panelName = tab === "desk" ? "adopters" : tab;
     const panel = document.querySelector(`.panel-${panelName}`) as HTMLElement | null;
     if (!panel) return;
-    // The CSS scroll-margin-top accounts for the fixed stage + topbar.
     panel.scrollIntoView({ block: "start", behavior: "auto" });
   };
 
@@ -194,7 +188,6 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
     try {
       window.localStorage.setItem(INTRO_KEY, "1");
     } catch {
-      /* ignore */
     }
     setIntroOpen(false);
   };
@@ -205,7 +198,6 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
   };
 
   return (
-    // A new run must not inherit Notebook or Memo DOM from the previous week.
     <div className="app" key={vm.runId}>
       <div className="sr-only" aria-live="polite">
         {vm.log[vm.log.length - 1]?.text ?? ""}

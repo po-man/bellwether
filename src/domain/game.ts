@@ -676,8 +676,6 @@ function buildDayReport(state: GameState, ctx: Context): DayReport {
     lines: [
       { label: "report.day.inToday", value: String(state.today.intakes) },
       { label: "report.day.movedOut", value: String(out), tone: out > 0 ? "good" : "neutral" },
-      // Only surface reclaims on nights they happen; a permanent "0" line
-      // reads like another score to manage.
       ...(state.today.rto > 0
         ? [{ label: "report.day.toOwner", value: String(state.today.rto), tone: "good" as const }]
         : []),

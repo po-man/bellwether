@@ -173,7 +173,6 @@ export interface FosterSlot {
 export interface Adopter {
   id: string;
   name: string;
-  /** Message key for the localised quote, e.g. quote.dog.any.1. */
   quote: string;
   species: Species;
   age: AgeGroup | "any";

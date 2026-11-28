@@ -181,8 +181,6 @@ function preference(
   adopter: AdopterVM,
   t: (key: MessageKey, params?: Record<string, string | number>) => string
 ): string[] {
-  // The card only carries the two tags that fit beside the name. Breed and
-  // colour preferences remain visible in the match dialog.
   return [
     t(`species.${adopter.species}` as MessageKey),
     adopter.age === "any"

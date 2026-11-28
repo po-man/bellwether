@@ -25,10 +25,6 @@ const AGE_COLLAR: Record<AgeGroup, number> = {
   senior: 0x8c8a82,
 };
 
-/**
- * A paper-cut animal. Pure Pixi, no game state. The stage positions it and
- * tells it how to feel.
- */
 export class PaperAnimal extends Container {
   readonly bob = new Container();
   private readonly selection = new Graphics();
@@ -181,24 +177,17 @@ export class PaperAnimal extends Container {
       g.roundRect(-26, -2, 48, 23, 10).fill(this.coat);
       if (this.coat === 0xb98a5e) g.ellipse(-8, 3, 11, 7).fill(light);
       g.ellipse(-2, 15, 20, 7).fill(light);
-      // legs
       g.roundRect(-21, 16, 6, 12, 3).fill(dark);
       g.roundRect(-9, 17, 6, 11, 3).fill(dark);
       g.roundRect(4, 17, 6, 11, 3).fill(dark);
       g.roundRect(15, 15, 6, 12, 3).fill(dark);
-      // head
       g.circle(20, -10, 12).fill(this.coat);
-      // floppy ears
       g.poly([8, -18, 3, -3, 15, -7]).fill(dark);
       g.poly([31, -18, 37, -3, 25, -7]).fill(dark);
-      // snout and nose
       g.ellipse(28, -4, 7, 5).fill(light);
       g.circle(32, -5, 1.7).fill(ink);
-      // eye
       g.circle(23, -13, 1.7).fill(ink);
-      // tail
       g.poly([-26, 4, -37, -7, -31, -12]).fill(dark);
-      // collar
       g.roundRect(11, 1, 14, 4, 2).fill(AGE_COLLAR[this.age]);
     } else if (this.species === "cat") {
       shadow.ellipse(0, 20, 22, 5).fill(0x000000);
@@ -208,24 +197,18 @@ export class PaperAnimal extends Container {
       g.roundRect(-13, 15, 5, 10, 2).fill(dark);
       g.roundRect(1, 15, 5, 10, 2).fill(dark);
       g.roundRect(10, 15, 5, 10, 2).fill(dark);
-      // head
       g.circle(16, -12, 12).fill(this.coat);
-      // pointy ears
       g.poly([6, -20, 9, -34, 17, -23]).fill(this.coat);
       g.poly([19, -23, 27, -34, 27, -19]).fill(this.coat);
       g.poly([8, -21, 10, -30, 15, -23]).fill(0xd98362);
       g.poly([21, -23, 26, -30, 26, -21]).fill(0xd98362);
-      // collar
       g.roundRect(9, -1, 13, 3, 1.5).fill(AGE_COLLAR[this.age]);
-      // face
       g.ellipse(18, -8, 6, 4).fill(light);
       g.circle(13, -14, 1.7).fill(ink);
       g.circle(21, -14, 1.7).fill(ink);
       g.circle(18, -9, 1.4).fill(ink);
-      // whiskers
       g.moveTo(21, -8).lineTo(30, -11).stroke({ width: 1, color: ink, alpha: 0.5 });
       g.moveTo(21, -7).lineTo(30, -5).stroke({ width: 1, color: ink, alpha: 0.5 });
-      // tail
       g.moveTo(-17, 8)
         .quadraticCurveTo(-34, 4, -28, -14)
         .stroke({ width: 4, color: dark, cap: "round" });

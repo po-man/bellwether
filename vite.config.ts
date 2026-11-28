@@ -11,7 +11,6 @@ function ogImagePlugin(gameUrl?: string): Plugin {
           const base = gameUrl.endsWith("/") ? gameUrl : `${gameUrl}/`;
           imageUrl = new URL("og-image.png", base).toString();
         } catch {
-          // Keep the relative fallback if VITE_GAME_URL is malformed.
         }
       }
       return html.replaceAll("%OG_IMAGE_URL%", imageUrl);

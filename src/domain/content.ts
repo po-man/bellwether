@@ -63,7 +63,6 @@ function speciesLabels(species: Species): { fallbackBreed: string; fallbackAge: 
   return { fallbackBreed: "Small bird", fallbackAge: "adult" };
 }
 
-
 export function makeAnimal(
   sample: IntakeSample,
   rng: Rng,

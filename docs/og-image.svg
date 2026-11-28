@@ -27,7 +27,7 @@
   <rect width="1200" height="630" fill="#f3ebdd"/>
   <rect width="1200" height="630" filter="url(#grain)" opacity="0.55"/>
 
-  <!-- Masthead -->
+
   <rect x="64" y="58" width="8" height="86" fill="#c4552d"/>
   <text x="88" y="124" font-family="Iowan Old Style, Palatino, Georgia, 'Noto Serif TC', 'PingFang HK', serif" font-size="72" font-weight="700" letter-spacing="1" fill="#211d19">BELLWETHER</text>
   <text x="90" y="158" font-family="'PingFang HK', 'Noto Sans TC', sans-serif" font-size="21" font-weight="500" fill="#4a4239">貝爾韋瑟 · 收容所的七天工作</text>
@@ -35,7 +35,7 @@
   <path d="M88 199 H632" stroke="#211d19" stroke-opacity="0.18" stroke-width="1"/>
   <path d="M88 203 H632" stroke="#211d19" stroke-opacity="0.10" stroke-width="1"/>
 
-  <!-- Sacred little stamp -->
+
   <g transform="translate(812 54) rotate(5) scale(1.5)">
     <rect x="0" y="0" width="216" height="58" fill="none" stroke="#c4552d" stroke-width="2" opacity="0.9"/>
     <rect x="5" y="5" width="206" height="48" fill="none" stroke="#c4552d" stroke-width="1" opacity="0.5"/>
@@ -43,9 +43,9 @@
     <text x="108" y="43" text-anchor="middle" font-family="'PingFang HK', 'Noto Sans TC', sans-serif" font-size="13" font-weight="600" letter-spacing="1.5" fill="#c4552d">模擬遊戲</text>
   </g>
 
-  <!-- The week in animals: a crop of the report mosaic -->
+
   <g transform="translate(64 242)">
-    <!-- row 1 -->
+
     <g transform="translate(0 0)"><rect x="3" y="4" width="62" height="62" rx="8" fill="#211d19" opacity="0.08"/><use href="#mosaic-tile" fill="#c4552d"/><use href="#paw" transform="translate(31 31) scale(1.15)" fill="#fffaf0"/></g>
     <g transform="translate(70 0)"><rect x="3" y="4" width="62" height="62" rx="8" fill="#211d19" opacity="0.08"/><use href="#mosaic-tile" fill="#c4552d"/><use href="#paw" transform="translate(31 31) scale(1.15)" fill="#fffaf0"/></g>
     <g transform="translate(140 0)"><rect x="3" y="4" width="62" height="62" rx="8" fill="#211d19" opacity="0.08"/><use href="#mosaic-tile" fill="#7c8b6f"/><use href="#paw" transform="translate(31 31) scale(1.15)" fill="#fffaf0"/></g>
@@ -55,7 +55,7 @@
     <g transform="translate(420 0)"><rect x="3" y="4" width="62" height="62" rx="8" fill="#211d19" opacity="0.08"/><use href="#mosaic-tile" fill="#e9deca"/><use href="#paw" transform="translate(31 31) scale(1.15)" fill="#4a4239"/></g>
     <g transform="translate(490 0)"><rect x="3" y="4" width="62" height="62" rx="8" fill="#211d19" opacity="0.08"/><use href="#mosaic-tile" fill="#e9deca"/><use href="#paw" transform="translate(31 31) scale(1.15)" fill="#4a4239"/></g>
 
-    <!-- row 2 -->
+
     <g transform="translate(0 70)"><rect x="3" y="4" width="62" height="62" rx="8" fill="#211d19" opacity="0.08"/><use href="#mosaic-tile" fill="#c4552d"/><use href="#paw" transform="translate(31 31) scale(1.15)" fill="#fffaf0"/></g>
     <g transform="translate(70 70)"><rect x="3" y="4" width="62" height="62" rx="8" fill="#211d19" opacity="0.08"/><use href="#mosaic-tile" fill="#7c8b6f"/><use href="#paw" transform="translate(31 31) scale(1.15)" fill="#fffaf0"/></g>
     <g transform="translate(140 70)"><rect x="3" y="4" width="62" height="62" rx="8" fill="#211d19" opacity="0.08"/><use href="#mosaic-tile" fill="#e9deca"/><use href="#paw" transform="translate(31 31) scale(1.15)" fill="#4a4239"/></g>
@@ -65,7 +65,7 @@
     <g transform="translate(420 70)"><rect x="3" y="4" width="62" height="62" rx="8" fill="#211d19" opacity="0.08"/><use href="#mosaic-tile" fill="#e9deca"/><use href="#paw" transform="translate(31 31) scale(1.15)" fill="#4a4239"/></g>
     <g transform="translate(490 70)"><rect x="3" y="4" width="62" height="62" rx="8" fill="#211d19" opacity="0.08"/><use href="#mosaic-tile" fill="#e9deca"/><use href="#paw" transform="translate(31 31) scale(1.15)" fill="#4a4239"/></g>
 
-    <!-- row 3 -->
+
     <g transform="translate(0 140)"><rect x="3" y="4" width="62" height="62" rx="8" fill="#211d19" opacity="0.08"/><use href="#mosaic-tile" fill="#c4552d"/><use href="#paw" transform="translate(31 31) scale(1.15)" fill="#fffaf0"/></g>
     <g transform="translate(70 140)"><rect x="3" y="4" width="62" height="62" rx="8" fill="#211d19" opacity="0.08"/><use href="#mosaic-tile" fill="#c4552d"/><use href="#paw" transform="translate(31 31) scale(1.15)" fill="#fffaf0"/></g>
     <g transform="translate(140 140)"><rect x="3" y="4" width="62" height="62" rx="8" fill="#211d19" opacity="0.08"/><use href="#mosaic-tile" fill="#7c8b6f"/><use href="#paw" transform="translate(31 31) scale(1.15)" fill="#fffaf0"/></g>
@@ -75,7 +75,7 @@
     <g transform="translate(420 140)"><rect x="3" y="4" width="62" height="62" rx="8" fill="#211d19" opacity="0.08"/><use href="#mosaic-tile" fill="#e9deca"/><use href="#paw" transform="translate(31 31) scale(1.15)" fill="#4a4239"/></g>
     <g transform="translate(490 140)"><rect x="3" y="4" width="62" height="62" rx="8" fill="#211d19" opacity="0.08"/><use href="#mosaic-tile" fill="#e9deca"/><use href="#paw" transform="translate(31 31) scale(1.15)" fill="#4a4239"/></g>
 
-    <!-- row 4 -->
+
     <g transform="translate(0 210)"><rect x="3" y="4" width="62" height="62" rx="8" fill="#211d19" opacity="0.08"/><use href="#mosaic-tile" fill="#c4552d"/><use href="#paw" transform="translate(31 31) scale(1.15)" fill="#fffaf0"/></g>
     <g transform="translate(70 210)"><rect x="3" y="4" width="62" height="62" rx="8" fill="#211d19" opacity="0.08"/><use href="#mosaic-tile" fill="#e9deca"/><use href="#paw" transform="translate(31 31) scale(1.15)" fill="#4a4239"/></g>
     <g transform="translate(140 210)"><rect x="3" y="4" width="62" height="62" rx="8" fill="#211d19" opacity="0.08"/><use href="#mosaic-tile" fill="#e9deca"/><use href="#paw" transform="translate(31 31) scale(1.15)" fill="#4a4239"/></g>
@@ -86,16 +86,16 @@
     <g transform="translate(490 210)"><rect x="3" y="4" width="62" height="62" rx="8" fill="#211d19" opacity="0.08"/><use href="#mosaic-tile" fill="#e9deca"/><use href="#paw" transform="translate(31 31) scale(1.15)" fill="#4a4239"/></g>
   </g>
 
-  <!-- Shelter window and the residents -->
+
   <g>
     <path d="M652 548 V332 Q652 244 740 244 H1040 Q1128 244 1128 332 V548 Z" fill="#e9deca" stroke="#211d19" stroke-opacity="0.16" stroke-width="2"/>
     <path d="M674 548 V340 Q674 266 750 266 H1030 Q1106 266 1106 340 V548 Z" fill="none" stroke="#211d19" stroke-opacity="0.10" stroke-width="1"/>
     <path d="M712 548 V292 M1068 548 V292" stroke="#211d19" stroke-opacity="0.06" stroke-width="1"/>
     <ellipse cx="890" cy="552" rx="236" ry="20" fill="#211d19" opacity="0.10"/>
-    <!-- The dog and cat are rendered from the gameplay PaperAnimal by og-render.html. -->
+
   </g>
 
-  <!-- tiny footer ledger marks -->
+
   <path d="M64 574 H708" stroke="#211d19" stroke-opacity="0.22" stroke-width="1"/>
   <path d="M64 579 H708" stroke="#211d19" stroke-opacity="0.10" stroke-width="1"/>
   <text x="64" y="603" font-family="'Avenir Next', 'PingFang HK', sans-serif" font-size="10" font-weight="700" letter-spacing="2.6" fill="#4a4239">BELLWETHER · SEVEN DAYS</text>

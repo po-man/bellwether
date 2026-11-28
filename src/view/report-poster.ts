@@ -47,8 +47,6 @@ function wrap(
 
   for (const word of words) {
     if (!word) continue;
-    // A URL or case id can be wider than the column. Break it by character
-    // rather than letting it run out of the poster.
     if (ctx.measureText(word).width > maxWidth) {
       flush();
       let chunk = "";
@@ -82,10 +80,6 @@ function wrap(
   return y;
 }
 
-/**
- * The headline is the one line the poster must not wrap. Shrink it until it
- * fits rather than letting a long week title become two ragged lines.
- */
 function fitHeadline(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -171,7 +165,6 @@ function drawCrest(ctx: CanvasRenderingContext2D, label: string) {
   ctx.strokeStyle = PAPER;
   ctx.stroke();
 
-  // Keep the label below the house body, not on top of it.
   ctx.fillStyle = INK_SOFT;
   ctx.font = `700 8px ${SANS}`;
   ctx.textAlign = "center";
@@ -206,8 +199,6 @@ function drawMosaic(
 
   const gap = 6;
   const maxWidth = POSTER_WIDTH - 128;
-  // Three rows, wider cells: use the column count needed to keep the week in
-  // three rows and fill the page width, capped at a 64px tile.
   const cols = Math.max(12, Math.min(16, Math.ceil(intakes / 3)));
   const tile = Math.min(64, (maxWidth - (cols - 1) * gap) / cols);
   const gridW = cols * tile + (cols - 1) * gap;
@@ -352,10 +343,6 @@ function drawQr(
   }
 }
 
-/**
- * The whole week on one 3:4 page. Used by the mobile report preview and by
- * "Save and Share", so what the player sees is what they share.
- */
 export function drawReportPoster(
   ctx: CanvasRenderingContext2D,
   vm: GameViewModel,
@@ -377,8 +364,6 @@ export function drawReportPoster(
   ctx.fillText(t("poster.masthead"), POSTER_WIDTH / 2, 110);
   ctx.textAlign = "left";
 
-  // The QR lives in the empty top-right corner, so the poster can be shorter
-  // without dropping the link to the game.
   const qrSize = 120;
   const qrX = POSTER_WIDTH - 64 - qrSize;
   const qrY = 40;
@@ -387,11 +372,8 @@ export function drawReportPoster(
   ctx.lineWidth = 1;
   ctx.strokeRect(qrX + 0.5, qrY + 0.5, qrSize - 1, qrSize - 1);
 
-  // The dateline row is deliberately gone: the masthead, crest and QR carry
-  // the top of the page, and the headline gets the space instead.
   rule(ctx, 174);
 
-  // Headline: shrink it until it holds on one line.
   const headlineSize = fitHeadline(ctx, report.headline, 952);
   ctx.fillStyle = INK;
   ctx.font = `700 ${headlineSize}px ${SERIF}`;
@@ -403,7 +385,6 @@ export function drawReportPoster(
   ctx.textAlign = "center";
   let y = wrap(ctx, report.deck, POSTER_WIDTH / 2, 306, 952, 44);
 
-  // The week in animals.
   ctx.fillStyle = RUST;
   ctx.font = `700 21px ${SANS}`;
   ctx.textAlign = "center";
@@ -412,7 +393,6 @@ export function drawReportPoster(
   const mosaic = drawMosaic(ctx, vm, y + 50, t);
   y = mosaic.bottom;
 
-  // Seven-day shape, matched to the mosaic width.
   ctx.fillStyle = INK_SOFT;
   ctx.font = `700 21px ${SANS}`;
   ctx.textAlign = "center";
@@ -420,7 +400,6 @@ export function drawReportPoster(
   ctx.textAlign = "left";
   y = drawWeekRibbon(ctx, vm, y + 18, mosaic.width, mosaic.x);
 
-  // Stats.
   ctx.fillStyle = INK_SOFT;
   ctx.font = `700 21px ${SANS}`;
   ctx.fillText(t("poster.yourWeek"), 64, y);
@@ -443,7 +422,6 @@ export function drawReportPoster(
   const statsBottom = statsTop + statsRows * rowStep - 10;
   rule(ctx, statsBottom + 20);
 
-  // Comparisons.
   const compareTop = statsBottom + 50;
   ctx.fillStyle = INK_SOFT;
   ctx.font = `700 21px ${SANS}`;
@@ -471,8 +449,6 @@ export function drawReportPoster(
     rowY += 44;
   }
 
-  // The sources moved to the report DOM below the action buttons. The image
-  // keeps only the QR and a quiet footer.
   ctx.fillStyle = INK_SOFT;
   ctx.font = `500 16px ${SANS}`;
   ctx.textAlign = "left";
@@ -482,7 +458,6 @@ export function drawReportPoster(
   ctx.textAlign = "center";
   ctx.fillText(GAME_URL, POSTER_WIDTH / 2, POSTER_HEIGHT - 32);
 
-  // A small rust accent, like a stamp.
   ctx.fillStyle = RUST;
   ctx.fillRect(64, 48, 8, 44);
 }

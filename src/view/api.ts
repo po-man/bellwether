@@ -2,7 +2,6 @@ import type { GameViewModel, MatchPreview, PlayerIntent } from "../contracts";
 
 export type StageFocus = "all" | "dog" | "cat" | "small";
 
-/** The only surface the view is allowed to call on the application. */
 export interface ViewStore {
   subscribe(listener: () => void): () => void;
   getState(): GameViewModel;

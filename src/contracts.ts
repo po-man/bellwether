@@ -1,7 +1,3 @@
-/**
- * Shared contracts between the domain, application and view layers.
- * Types only. No logic, no imports.
- */
 
 export type Species = "dog" | "cat" | "bird";
 export type AgeGroup = "baby" | "young" | "adult" | "senior";
@@ -32,7 +28,6 @@ export interface MessageRef {
 
 export type LocalizedValue = string | MessageRef;
 
-/** Player intents are the only way the view can change the model. */
 export type PlayerIntent =
   | { type: "select"; id: string | null }
   | { type: "placeFloor"; id: string }

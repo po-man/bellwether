@@ -31,14 +31,12 @@ function bestPair(state: GameState) {
 function autoplay(seed: number, days = 7): GameState {
   let state = createGame(seed, scenario, calibration);
   for (let d = 1; d <= days; d += 1) {
-    // Free placements first.
     for (const animal of active(state)) {
       if (animal.status === "kennel") {
         state = reduce(state, { type: "placeFloor", id: animal.id }, ctx);
       }
     }
 
-    // Serve adopters greedily.
     for (let i = 0; i < 10; i += 1) {
       const pair = bestPair(state);
       if (!pair || pair.score < 0.2) break;
@@ -49,7 +47,6 @@ function autoplay(seed: number, days = 7): GameState {
       );
     }
 
-    // Spend actions: foster > clinic > transfer > bio.
     for (let i = 0; i < 3 && state.actionsLeft > 0; i += 1) {
       const animals = active(state);
       const fosterable = animals.find((a) => {

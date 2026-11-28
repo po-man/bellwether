@@ -33,15 +33,9 @@ function downloadBlob(blob: Blob): void {
   link.download = FILE_NAME;
   link.href = url;
   link.click();
-  // Safari needs the URL to survive the click tick.
   window.setTimeout(() => URL.revokeObjectURL(url), 2_000);
 }
 
-/**
- * The report image is the same 9:16 poster shown in the mobile report. When the
- * browser can share files we open the native sheet; otherwise we download the
- * PNG. A user-cancelled share stays cancelled instead of silently downloading.
- */
 export async function shareFrontPage(
   vm: GameViewModel,
   t: (key: MessageKey, params?: Record<string, string | number>) => string
@@ -70,7 +64,6 @@ export async function shareFrontPage(
         if (error instanceof DOMException && error.name === "AbortError") {
           return "cancelled";
         }
-        // Any other failure falls back to the download path below.
       }
     }
   }

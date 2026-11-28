@@ -1,9 +1,5 @@
 export type Listener = () => void;
 
-/**
- * Framework-agnostic observable store. React binds via useSyncExternalStore;
- * Pixi subscribes directly. The domain never sees this.
- */
 export class Store<T> {
   private state: T;
   private listeners = new Set<Listener>();

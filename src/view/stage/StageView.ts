@@ -261,7 +261,6 @@ export class StageView {
     this.overflowBadge.visible = extra > 0;
     if (extra > 0) this.overflowBadgeText.text = `+${extra}`;
 
-    // Empty-state tags.
     for (const kennel of vm.kennels) {
       if (kennel.kind === "small") {
         const idx = Math.max(0, Number.parseInt(kennel.id.slice(6), 10) - 1);
@@ -356,7 +355,6 @@ export class StageView {
     const height = Math.max(1, Math.floor(rect.height));
     this.app.renderer.resize(width, height);
     const bounds = this.cameraBounds();
-    // Focused views fill the canvas (cover); the overview always fits the room.
     const scale =
       this.focus === "all"
         ? Math.min(width / bounds.w, height / bounds.h)
@@ -506,9 +504,7 @@ export class StageView {
     bg.roundRect(0, 0, rect.w, rect.h, 7).fill(C.paper2).stroke({ width: 2, color: C.inkSoft, alpha: 0.32 });
     bg.rect(0, rect.h - 20, rect.w, 20).fill(C.paper3);
     bg.rect(8, 8, rect.w - 16, rect.h - 34).fill(C.wall, 0.55);
-    // a little shelf and bowl, so empty kennels still read as rooms
     bg.roundRect(rect.w - 30, rect.h - 36, 20, 5, 2).fill(C.inkSoft, 0.18);
-    // Water bowl: rim, shadow and a small blue surface so it reads as a prop.
     bg.ellipse(18, rect.h - 24, 12, 5.5).fill(C.paper).stroke({ width: 1.5, color: C.inkSoft, alpha: 0.45 });
     bg.ellipse(18, rect.h - 25, 9, 3.2).fill(C.blue, 0.55);
     c.addChild(shadow, bg);
@@ -546,7 +542,6 @@ export class StageView {
     room.rect(690, 150, 12, 390).fill(C.paper3);
     room.rect(696, 150, 3, 390).fill(C.inkSoft, 0.15);
 
-    // Window.
     room.roundRect(300, 34, 174, 132, 4).fill(C.paper).stroke({ width: 4, color: C.paper2 });
     room.roundRect(308, 42, 158, 116, 2).fill(C.sky);
     room.circle(430, 78, 18).fill(C.amber, 0.9);
@@ -554,13 +549,11 @@ export class StageView {
     room.rect(308, 96, 158, 5).fill(C.paper);
     room.rect(296, 164, 182, 7).fill(C.paper2);
 
-    // Light beam from the window.
     this.beam
       .poly([320, 170, 460, 170, 610, 620, 210, 620])
       .fill(C.amber, 0.12);
     room.rect(0, 0, W, 18).fill(C.paper2);
 
-    // Sign.
     const sign = new Graphics();
     sign.roundRect(536, 18, 208, 44, 4).fill(C.paper).stroke({ width: 2, color: C.inkSoft, alpha: 0.25 });
     this.layers.room.addChild(room, sign);
@@ -585,18 +578,15 @@ export class StageView {
     cats.y = 162;
     cats.style.letterSpacing = 2;
 
-    // Shelf.
     const shelf = new Graphics();
     shelf.rect(40, 96, 170, 6).fill(C.paper2);
     for (let i = 0; i < 5; i += 1) {
       shelf.roundRect(48 + i * 31, 66, 22, 30, 2).fill(i % 2 ? C.paper3 : C.paper);
     }
 
-    // Foster rug.
     const rug = new Graphics();
     rug.roundRect(760, 574, 468, 110, 16).fill(C.sage, 0.2);
     rug.roundRect(772, 586, 444, 86, 12).stroke({ width: 2, color: C.sage, alpha: 0.5 });
-    // Bench.
     rug.roundRect(BENCH.x, BENCH.y, BENCH.w, BENCH.h, 6).fill(C.floorDark);
     rug.roundRect(BENCH.x + 4, BENCH.y - 8, BENCH.w - 8, 10, 4).fill(C.paper2);
     this.layers.room.addChild(shelf, rug);

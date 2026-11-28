@@ -1,5 +1,4 @@
-/* Bellwether — paper-cut risograph.
-   One stylesheet, tokens first. The view can be re-skinned without touching rules. */
+
 
 :root {
   --ink: #211d19;
@@ -100,8 +99,6 @@ p {
   overflow: hidden;
   clip: rect(0 0 0 0);
 }
-
-/* ── Shell ─────────────────────────────────────────────────────────── */
 
 .app {
   min-height: 100dvh;
@@ -225,8 +222,6 @@ p {
   margin-left: 4px;
 }
 
-/* ── Buttons ───────────────────────────────────────────────────────── */
-
 .primary-btn,
 .ghost-btn,
 .icon-btn,
@@ -304,8 +299,6 @@ p {
   transform: none;
 }
 
-/* ── Layout ────────────────────────────────────────────────────────── */
-
 .layout {
   flex: 1;
   display: grid;
@@ -316,8 +309,7 @@ p {
 }
 
 @media (min-width: 1025px) {
-  /* Keep the stage anchored to the top of its column; growing side panels
-     must not re-center it. Below 1025px the layout is a different mode. */
+
   .layout {
     align-items: start;
   }
@@ -431,8 +423,6 @@ p {
 .residents summary span {
   color: var(--ink);
 }
-
-/* ── Animal chips ──────────────────────────────────────────────────── */
 
 .animal-chip {
   display: flex;
@@ -572,8 +562,6 @@ p {
   background: var(--blue);
 }
 
-/* ── Adopters ──────────────────────────────────────────────────────── */
-
 .adopter-list {
   display: flex;
   flex-direction: column;
@@ -666,8 +654,6 @@ p {
   margin: 7px 0 0;
 }
 
-/* ── Stage ─────────────────────────────────────────────────────────── */
-
 .stage-wrap {
   position: relative;
   flex: 1;
@@ -726,8 +712,6 @@ p {
   margin-left: auto;
   font-style: italic;
 }
-
-/* ── Detail panel ──────────────────────────────────────────────────── */
 
 .detail-head {
   display: flex;
@@ -939,8 +923,6 @@ p {
   margin-bottom: 4px;
 }
 
-/* ── Log ───────────────────────────────────────────────────────────── */
-
 .log-list {
   list-style: none;
   margin: 0;
@@ -978,8 +960,6 @@ p {
 .log-info {
   color: var(--blue);
 }
-
-/* ── Modal shell ───────────────────────────────────────────────────── */
 
 .backdrop {
   position: fixed;
@@ -1148,8 +1128,6 @@ p {
   color: var(--ink-soft);
   margin-top: 3px;
 }
-
-/* ── Newspaper / reports ───────────────────────────────────────────── */
 
 .modal-report {
   width: min(620px, 100%);
@@ -1443,8 +1421,6 @@ p {
   line-height: 1.5;
 }
 
-/* ── Archive ───────────────────────────────────────────────────────── */
-
 .modal-archive {
   width: min(720px, 100%);
 }
@@ -1532,8 +1508,6 @@ p {
   text-transform: uppercase;
   margin-bottom: 4px;
 }
-
-/* ── Match / foster / truth ────────────────────────────────────────── */
 
 .modal-match {
   width: min(640px, 100%);
@@ -1732,13 +1706,9 @@ p {
   color: var(--ink-soft);
 }
 
-/* ── Mobile tabs ───────────────────────────────────────────────────── */
-
 .mobile-tabs {
   display: none;
 }
-
-/* ── Responsive ────────────────────────────────────────────────────── */
 
 @media (max-width: 1180px) {
   .topbar {
@@ -2019,8 +1989,6 @@ p {
   }
 }
 
-/* ── Week strip ───────────────────────────────────────────────────── */
-
 .week-strip {
   margin-top: 8px;
   padding: 9px 12px 10px;
@@ -2139,7 +2107,6 @@ p {
   color: var(--ink-soft);
 }
 
-/* stage keeps its 16:9 frame so the room is never letterboxed into a tall column */
 .stage-wrap {
   flex: 0 0 auto;
   aspect-ratio: 16 / 9;
@@ -2233,7 +2200,6 @@ p {
   font-style: italic;
 }
 
-/* Tablet: one stage, one panel at a time. Keeps the interaction within reach. */
 @media (min-width: 761px) and (max-width: 1024px) {
   .layout {
     display: flex;
@@ -2360,7 +2326,6 @@ p {
   background: color-mix(in srgb, var(--red) 7%, var(--paper));
 }
 
-/* Mobile stage camera */
 .stage-camera {
   display: flex;
   gap: 2px;
@@ -2454,7 +2419,6 @@ p {
   margin: 0;
 }
 
-/* Compact phone stage bar: four views and a one-line summary. */
 .mobile-stage-bar {
   display: flex;
   align-items: center;
@@ -2538,7 +2502,7 @@ p {
     scroll-margin-top: calc(var(--topbar-h, 57px) + var(--stage-h, 250px));
   }
 
-  /* Header, stage and footer are all fixed: overscroll moves only the content. */
+
   .topbar {
     position: fixed;
     top: 0;
@@ -2546,7 +2510,7 @@ p {
     right: 0;
   }
 
-  /* The header is out of flow now, so reserve both the header and stage. */
+
   .layout {
     flex: 1 0 auto;
     min-height: 100dvh;
@@ -2559,7 +2523,6 @@ p {
   color: var(--red);
 }
 
-/* 3:4 report poster (mobile preview and share export). */
 .report-poster {
   display: block;
   width: 100%;
