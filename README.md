@@ -203,9 +203,9 @@ The social card is `public/og-image.png` (1200×630). Its layout source is `docs
 
 ### GitHub Pages
 
-Pushing to `main` runs `.github/workflows/deploy.yml`: it installs with `npm ci`, runs the tests, builds the static site, and publishes `dist/` through GitHub Pages.
+Pushing a `release.*` tag, or running the workflow manually, executes `.github/workflows/deploy.yml`: it installs with `npm ci`, runs the tests, builds the static site, and publishes `dist/` through GitHub Pages.
 
-Enable Pages under **Settings → Pages → Source → GitHub Actions** once. The workflow reads the Pages base URL and passes it as `VITE_GAME_URL`, so the report QR, share text and Open Graph image resolve against the deployed site.
+The workflow asks GitHub Pages to enable itself if needed. If organisation policy blocks that, enable Pages once under **Settings → Pages → Source → GitHub Actions**. The workflow reads the Pages base URL and passes it as `VITE_GAME_URL`, so the report QR, share text and Open Graph image resolve against the deployed site.
 
 If you add analytics, wire `application/ports.ts` rather than touching the view.
 
