@@ -201,6 +201,12 @@ The catalogs live in `src/i18n/messages.ts`; the Chinese catalog is typed so a m
 
 The social card is `public/og-image.png` (1200×630). Its layout source is `docs/og-image.svg`; the dog and cat are rendered from the gameplay `PaperAnimal` by `docs/og-render.html`. `base: "./"` makes it work from a GitHub Pages project path or any static host. There is no backend, no runtime API, and no telemetry. Saves live in `localStorage`; share links use `?seed=`.
 
+### GitHub Pages
+
+Pushing to `main` runs `.github/workflows/deploy.yml`: it installs with `npm ci`, runs the tests, builds the static site, and publishes `dist/` through GitHub Pages.
+
+Enable Pages under **Settings → Pages → Source → GitHub Actions** once. The workflow reads the Pages base URL and passes it as `VITE_GAME_URL`, so the report QR, share text and Open Graph image resolve against the deployed site.
+
 If you add analytics, wire `application/ports.ts` rather than touching the view.
 
 ---
