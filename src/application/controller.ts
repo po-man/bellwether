@@ -3,7 +3,7 @@ import type {
   MatchPreview,
   PlayerIntent,
 } from "../contracts";
-import { createGame, matchPreview, reduce } from "../domain/game";
+import { createGame, createRunId, matchPreview, reduce } from "../domain/game";
 import type { CalibrationData, GameState, Scenario } from "../domain/types";
 import { toViewModel } from "./selectors";
 import {
@@ -182,6 +182,16 @@ export class GameController {
         parsed.state.scenario.corridorCapacity = this.scenario.corridorCapacity;
       }
       if (parsed.state.revision < 1) return null;
+      if (!parsed.state.runId) {
+        // v3 saves predate run-scoped log ids. Keep the progress and rewrite
+        // the ids so a new week cannot collide with the old Notebook rows.
+        const runId = createRunId(parsed.state.seed);
+        parsed.state.runId = runId;
+        parsed.state.log = parsed.state.log.map((entry, index) => ({
+          ...entry,
+          id: `${runId}-${entry.day}-${index}`,
+        }));
+      }
       return parsed.state;
     } catch {
       return null;

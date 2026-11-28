@@ -210,6 +210,7 @@ export interface ArchiveVM {
 
 export interface GameViewModel {
   locale: "en" | "zh-HK";
+  runId: string;
   revision: number;
   seed: number;
   day: number;

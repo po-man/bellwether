@@ -63,6 +63,20 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
   }, [vm.selected?.id]);
 
   useEffect(() => {
+    // A new run must not inherit any transient UI from the previous week.
+    setMatchAdopter(null);
+    setFosterOpen(false);
+    setTruthOpen(false);
+    setGlossaryOpen(false);
+    setConfirmEuth(false);
+    setConfirmEnd(false);
+    setConfirmNew(false);
+    setMobileTab("intake");
+    const body = document.querySelector(".panel-log .panel-body") as HTMLElement | null;
+    if (body) body.scrollTop = 0;
+  }, [vm.runId]);
+
+  useEffect(() => {
     if (!isPhone || mobileTab !== "care" || !vm.selected) return;
     const panel = document.querySelector(".panel-detail") as HTMLElement | null;
     if (!panel) return;
@@ -173,7 +187,8 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
   };
 
   return (
-    <div className="app">
+    // A new run must not inherit Notebook or Memo DOM from the previous week.
+    <div className="app" key={vm.runId}>
       <div className="sr-only" aria-live="polite">
         {vm.log[vm.log.length - 1]?.text ?? ""}
       </div>
@@ -213,8 +228,8 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
             onArchive={() => setArchiveOpen(true)}
             onGlossary={() => setGlossaryOpen(true)}
           />
-          <LogPanel vm={vm} />
-          <MemoPanel vm={vm} />
+          <LogPanel key={vm.runId} vm={vm} />
+          <MemoPanel key={vm.runId} vm={vm} />
         </div>
       </main>
 

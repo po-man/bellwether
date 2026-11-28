@@ -244,6 +244,7 @@ export type DomainEvent =
   | { type: "dayEnded"; day: number };
 
 export interface GameState {
+  runId: string;
   seed: number;
   rngCounter: number;
   revision: number;

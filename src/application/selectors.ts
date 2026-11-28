@@ -254,7 +254,7 @@ export function toViewModel(
   );
 
   const events: ViewEvent[] = state.events.map((e, i) => ({
-    id: `${state.revision}-${i}-${e.type}`,
+    id: `${state.runId}-${state.revision}-${i}-${e.type}`,
     kind: e.type,
     animalId: "animalId" in e ? e.animalId : undefined,
   }));
@@ -268,6 +268,7 @@ export function toViewModel(
 
   return {
     locale,
+    runId: state.runId,
     revision: state.revision,
     seed: state.seed,
     day: state.day,

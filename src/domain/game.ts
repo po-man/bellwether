@@ -94,6 +94,17 @@ export function densityOf(state: GameState): number {
   return capacityOf(state) ? occupiedOf(state) / capacityOf(state) : 0;
 }
 
+let runCounter = 0;
+
+export function createRunId(seed: number): string {
+  runCounter += 1;
+  const random =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : Math.random().toString(36).slice(2);
+  return `${seed}-${runCounter}-${random}`;
+}
+
 function log(
   state: GameState,
   key: string,
@@ -101,7 +112,7 @@ function log(
   tone: LogEntry["tone"] = "neutral"
 ) {
   state.log.push({
-    id: `${state.day}-${state.log.length}`,
+    id: `${state.runId}-${state.day}-${state.log.length}`,
     day: state.day,
     message: { key, params },
     tone,
@@ -181,6 +192,7 @@ export function createGame(
 ): GameState {
   const rng = makeRng(seed, 0);
   const state: GameState = {
+    runId: createRunId(seed),
     seed,
     rngCounter: 0,
     revision: 0,

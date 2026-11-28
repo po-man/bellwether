@@ -109,6 +109,17 @@ describe("Bellwether domain", () => {
     expect(a.kennels.length).toBe(24);
   });
 
+  it("starts a fresh notebook with run-scoped log ids", () => {
+    const a = createGame(777, scenario, calibration);
+    const b = createGame(777, scenario, calibration);
+    expect(a.log).toHaveLength(1);
+    expect(b.log).toHaveLength(1);
+    expect(a.runId).not.toBe(b.runId);
+    expect(a.log[0].id).toBe(`${a.runId}-1-0`);
+    expect(b.log[0].id).toBe(`${b.runId}-1-0`);
+    expect(a.log[0].id).not.toBe(b.log[0].id);
+  });
+
   it("plays seven days without breaking the budget or the loop", () => {
     const state = autoplay(777);
     expect(state.phase).toBe("report");
