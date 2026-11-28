@@ -197,7 +197,9 @@ The catalogs live in `src/i18n/messages.ts`; the Chinese catalog is typed so a m
 
 ## Deploy
 
-`npm run build` produces a static `dist/`; set `VITE_GAME_URL` to the deployed URL so the report and share text link back to it. `base: "./"` makes it work from a GitHub Pages project path or any static host. There is no backend, no runtime API, and no telemetry. Saves live in `localStorage`; share links use `?seed=`.
+`npm run build` produces a static `dist/`; set `VITE_GAME_URL` to the deployed URL so the report, share text and absolute Open Graph image URL point at the deployed game.
+
+The social card is `public/og-image.png` (1200×630); its editable SVG source is `docs/og-image.svg`. `base: "./"` makes it work from a GitHub Pages project path or any static host. There is no backend, no runtime API, and no telemetry. Saves live in `localStorage`; share links use `?seed=`.
 
 If you add analytics, wire `application/ports.ts` rather than touching the view.
 
