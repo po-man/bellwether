@@ -72,8 +72,24 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
     setConfirmEnd(false);
     setConfirmNew(false);
     setMobileTab("intake");
-    const body = document.querySelector(".panel-log .panel-body") as HTMLElement | null;
-    if (body) body.scrollTop = 0;
+
+    // The old page may have been scrolled near the bottom. Wait for the new
+    // stage height and layout to settle before restoring the page to the top.
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+        for (const selector of [".panel-intake .panel-body", ".panel-log .panel-body"]) {
+          const body = document.querySelector(selector) as HTMLElement | null;
+          if (body) body.scrollTop = 0;
+        }
+      });
+    });
+
+    return () => {
+      cancelAnimationFrame(outer);
+      if (inner) cancelAnimationFrame(inner);
+    };
   }, [vm.runId]);
 
   useEffect(() => {
@@ -105,6 +121,8 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
 
   useEffect(() => {
     if (!isPhone) return;
+    // The app shell remounts on a new run, so re-observe the new stage element
+    // and re-measure --stage-h instead of leaving the previous value behind.
     const el = stageColumnRef.current;
     if (!el) return;
     const setHeight = () => {
@@ -119,7 +137,7 @@ export function App({ store, api }: { store: ViewStore; api: GameApi }) {
       observer.disconnect();
       window.removeEventListener("resize", setHeight);
     };
-  }, [isPhone]);
+  }, [isPhone, vm.runId]);
 
   useEffect(() => {
     if (vm.phase === "report") {
