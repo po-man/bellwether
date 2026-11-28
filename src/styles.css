@@ -2538,12 +2538,19 @@ p {
     scroll-margin-top: calc(var(--topbar-h, 57px) + var(--stage-h, 250px));
   }
 
-  /* The stage is fixed, so it cannot be clipped by <main> or by a sticky
-     containing block. The layout reserves the measured stage height. */
+  /* Header, stage and footer are all fixed: overscroll moves only the content. */
+  .topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+  }
+
+  /* The header is out of flow now, so reserve both the header and stage. */
   .layout {
     flex: 1 0 auto;
-    min-height: calc(100dvh - var(--topbar-h, 57px));
-    padding-top: var(--stage-h, 250px);
+    min-height: 100dvh;
+    padding-top: calc(var(--topbar-h, 57px) + var(--stage-h, 250px));
     padding-bottom: 84px;
   }
 }
