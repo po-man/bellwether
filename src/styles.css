@@ -1025,10 +1025,21 @@ p {
     var(--paper);
 }
 
+.intro-topline {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.intro-topline .eyebrow {
+  min-width: 0;
+  margin-bottom: 0;
+}
+
 .intro-stamp {
-  position: absolute;
-  top: 18px;
-  right: 20px;
+  flex: 0 0 auto;
+  margin-top: -2px;
   transform: rotate(6deg);
   border: 2px solid var(--rust);
   color: var(--rust);

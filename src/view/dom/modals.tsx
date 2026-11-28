@@ -32,8 +32,10 @@ export function IntroModal({
   const { t } = useI18n();
   return (
     <Modal open={open} className="modal-intro" labelledBy="intro-title">
-      <div className="intro-stamp">{t("intro.stamp")}</div>
-      <p className="eyebrow">{t("intro.eyebrow")}</p>
+      <div className="intro-topline">
+        <p className="eyebrow">{t("intro.eyebrow")}</p>
+        <div className="intro-stamp">{t("intro.stamp")}</div>
+      </div>
       <h1 id="intro-title">{t("intro.title")}</h1>
       <p className="intro-sub">{t("intro.sub")}</p>
       <p className="intro-copy">{vm.scenario.intro}</p>
